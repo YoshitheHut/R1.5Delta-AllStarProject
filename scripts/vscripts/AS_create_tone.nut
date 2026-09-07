@@ -28,9 +28,9 @@ function CreateTitan( offhand_override_data )
 		"A heavier Atlas successor with more armor but slower dash regeneration.", 
 		"../ui/menu/loadouts/titan_chassis_atlas_imc", 
 		"../ui/menu/loadouts/titan_chassis_atlas_mcor", 
-		"Core Ability: SMART Rockets", 
-		"Enables long-range SMART rockets.", 
-		"../ui/menu/items/titanweapon_shoulder_rockets", 
+		"Core Ability: Hyper Vortex", 
+		"Equips a long lasting version of the vortex shield.", 
+		"../ui/menu/items/ability_icons/vortex", 
 		85, 
 		90, 
 		76, 
@@ -39,10 +39,10 @@ function CreateTitan( offhand_override_data )
 		TONE_MODEL, 
 		STRYDER_HATCH_PANEL, 
 		53, 
-		"../ui/menu/items/titanweapon_shoulder_rockets", 
+		"../ui/menu/items/ability_icons/vortex", 
 		offhand_override_data,
-		"SMART Rockets Online",
-		"Enhanced SMART Rockets ready for mortar fire.",
+		"Hyper Vortex Online",
+		"Enhanced vortex shield ready.",
 		core_start,
 		core_end
 		)
@@ -52,9 +52,9 @@ function EndSMARTRocketsCore( soul )
 {
 	local titan = soul.GetTitan()
 
-	TakePlayerWeapons( soul, "ordnance" )
+	TakePlayerWeapons( soul, "special" )
 	
-	thread ReplaceTitanWeapon( titan, ordnance_before_replace, o_mods, "ordnance" )
+	thread ReplaceTitanWeapon( titan, special_before_replace, s_mods, "special" )
 }
 
 function StartSMARTRocketsCore( soul )
@@ -63,9 +63,9 @@ function StartSMARTRocketsCore( soul )
 
 	RegisterPreviousWeapons( titan )
 
-	TakePlayerWeapons( soul, "ordnance" )
+	TakePlayerWeapons( soul, "special" )
 	
-	thread ReplaceTitanWeapon( titan, "mp_titanweapon_shoulder_rockets", [ "smart_rockets" ], "ordnance" )
+	thread ReplaceTitanWeapon( titan, "mp_titanweapon_vortex_shield", [ "dev_mod_low_recharge", "burn_mod_titan_vortex_shield" ], "special" )
 }
 
 main()
