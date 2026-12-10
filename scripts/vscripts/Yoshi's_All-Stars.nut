@@ -13,6 +13,7 @@ function CustomTitansScripts()
 
 function main()
 {
+
 	Globalize( MasterTitanCreation )
 	CustomTitansScripts()
 
