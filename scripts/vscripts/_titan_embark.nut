@@ -55,10 +55,11 @@ function main()
 	else
 	{
 		// add all the embark anims with this suffix
-		AddEmbarkAnims( "titan_atlas", "atlas" )
-		AddEmbarkAnims( "titan_ogre", "ogre" )
-		AddEmbarkAnims( "titan_stryder", "stryder" )
-		AddEmbarkAnims( "titan_destroyer_tier0", "destroyer","ogre" )
+		AddEmbarkAnims( "titan_atlas", "atlas", null )
+		AddEmbarkAnims( "titan_ogre", "ogre", null )
+		//AddEmbarkAnims( "titan_ion", "atlas" )
+		AddEmbarkAnims( "titan_stryder", "stryder", null )
+		AddEmbarkAnims( "titan_destroyer_tier0", "destroyer","titan_ogre" )
 		AddEmbarkAudio( "titan_atlas", "atlas" )
 		AddEmbarkAudio( "titan_ogre", "ogre" )
 		AddEmbarkAudio( "titan_stryder", "stryder" )
@@ -102,9 +103,8 @@ function main()
 
 
 
-function AddEmbarkAnims( titan, titanType,basetitanType = "" )
+function AddEmbarkAnims( titan, titanType, embark_override )
 {
-	// anims are string-constructed from these types:
 	local array =
 	[
 		"kneel_front",
@@ -124,13 +124,14 @@ function AddEmbarkAnims( titan, titanType,basetitanType = "" )
 
 
 	// force consistency in animation names
-	foreach ( item in array )
+	foreach ( item in array )//I got rid of basetype for nothing...oh well i guess
 	{
 		//printt( "Adding base " + item + " to " + titan )
 		local thirdPersonAlias = "pt_mount_" + item
 		local firstPersonAlias = "ptpov_mount_" + item
 		local thirdPersonAnim;
 		local firstPersonAnim;
+		/*
 		if( basetitanType != "" )
 		{
 			thirdPersonAnim = "pt_mount_" + basetitanType + "_" + item
@@ -140,9 +141,15 @@ function AddEmbarkAnims( titan, titanType,basetitanType = "" )
 			thirdPersonAnim = "pt_mount_" + titanType + "_" + item
 		 	firstPersonAnim = "ptpov_mount_" + titanType + "_" + item
 		}
+		*/
+		thirdPersonAnim = "pt_mount_" + titanType + "_" + item
+		firstPersonAnim = "ptpov_mount_" + titanType + "_" + item
 		AddAnimAlias( titanType, thirdPersonAlias, thirdPersonAnim )
 		AddAnimAlias( titanType, firstPersonAlias, firstPersonAnim )
 	}
+
+	//Hooked blackmarket function into here
+
 }
 
 function AddEmbarkAudio( titan, titanType, basetitanType = "" )
