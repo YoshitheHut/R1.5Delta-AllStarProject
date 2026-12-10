@@ -47,13 +47,24 @@ function IsRodeoDamage( soul, damageInfo )
 		return IsCoopRodeoDamage( soul, damageInfo )
 
 	local attacker = damageInfo.GetAttacker()
-	if ( !attacker.IsPlayer() )
+	
+	// Check for player rodeos
+	if ( attacker.IsPlayer() )
+	{
+		if ( attacker.GetTitanSoulBeingRodeoed() != soul )
+			return false
+		return true
+	}
+	
+	// Check for NPC/spectre rodeos in all modes
+	local rider = soul.GetRiderEnt()
+	if ( !rider )
 		return false
+	
+	if ( rider == attacker )
+		return true
 
-	if ( attacker.GetTitanSoulBeingRodeoed() != soul )
-		return false
-
-	return true
+	return false
 }
 
 function IsCoopRodeoDamage( soul, damageInfo )
@@ -71,16 +82,27 @@ function IsCoopRodeoDamage( soul, damageInfo )
 function HitRodeoBrain( soul, damageInfo )
 {
 	local attacker = damageInfo.GetAttacker()
+	
+	// Original coop handling
 	if ( GAMETYPE == COOPERATIVE && !( attacker.IsPlayer() ) )
 		return IsCoopRodeoDamage( soul, damageInfo )
 
+	// NEW: Handle spectre rodeos in non-coop modes
+	local rider = soul.GetRiderEnt()
+	if ( rider && rider == attacker && attacker.IsNPC() )
+		return true
+
+	// Original player rodeo hitbox check
 	return damageInfo.GetHitBox() == soul.rodeoHitBoxNumber
 }
 
-function IsRodeoBrainDamage( soul, damageInfo )//Not a good solution but works for now, ttf2 titans are..difficult.
+function IsRodeoBrainDamage( soul, damageInfo )
 {
 	if ( !IsRodeoDamage( soul, damageInfo ) )
 		return false
+
+	//if ( !HitRodeoBrain( soul, damageInfo ) )
+		//return false
 	
 	local modded_titan = false
 	switch( GetSoulTitanType( soul ) )
@@ -97,6 +119,7 @@ function IsRodeoBrainDamage( soul, damageInfo )//Not a good solution but works f
 
 	if ( !HitRodeoBrain( soul, damageInfo ) && modded_titan == false )
 		return false
+
 
 	return true
 }
@@ -127,7 +150,10 @@ function CheckRodeoRiderHitsTitan( soul, damageInfo )
 			if ( !IsValid( ent ) )
 				return
 
-			if ( !( ent instanceof CProjectile || ent instanceof CWeaponX ) )
+			// MODIFIED: Check for spectres separately
+			local isSpectreRodeo = ( damageInfo.GetAttacker().IsNPC() && soul.GetRiderEnt() == damageInfo.GetAttacker() )
+			
+			if ( !isSpectreRodeo && !( ent instanceof CProjectile || ent instanceof CWeaponX ) )
 				return
 
 			local rodeoDamageValue = ent.GetRodeoDamage()
@@ -794,6 +820,9 @@ function GetShieldRegenTime( soul )
 	else
 		time = shieldRegenTime
 
+	if ( IsTurboTitanMode() )
+		time *= TURBO_SHIELD_REGEN_TIME_SCALE
+
 	return time
 }
 
@@ -925,7 +954,6 @@ function DropTitanHealthCore( entity )
 /*
 	switch ( titanType )
 	{
-		case "scorch":
 		case "ogre":
 			healthCore.s.healthAmount = 3000
 			break
@@ -1045,7 +1073,7 @@ function ShieldModifyDamage( titan, damageInfo )
 		if ( damageSourceIdentifier == eDamageSourceId.mp_titanweapon_triple_threat )
 			damage *= 1.5
 
-		if ( damageSourceIdentifier == eDamageSourceId.mp_weapon_mega3 )
+		if ( damageSourceIdentifier == eDamageSourceId.mp_titanweapon_minigun )
 			damage *= 1.5
 	}
 

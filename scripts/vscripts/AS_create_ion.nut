@@ -21,7 +21,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartPiercerCore
 	local core_end = EndPiercerCore
 
-	printl( "Ion Created" )
+	//printl( "Ion Created" )
 
 	MasterTitanCreation( 
 		"titan_ion", 

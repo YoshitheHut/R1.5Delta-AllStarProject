@@ -17,7 +17,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartSMARTRocketsCore
 	local core_end = EndSMARTRocketsCore
 
-	printl( "Tone Created" )
+	//printl( "Tone Created" )
 
 	MasterTitanCreation( 
 		"titan_tone", 

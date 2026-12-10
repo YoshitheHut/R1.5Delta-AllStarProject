@@ -21,7 +21,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartMissileCore
 	local core_end = EndMissileCore
 
-	printl( "Scorch Created" )
+	//printl( "Scorch Created" )
 
 	MasterTitanCreation( 
 		"titan_scorch", 

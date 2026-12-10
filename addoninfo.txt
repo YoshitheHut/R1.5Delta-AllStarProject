@@ -1,9 +1,9 @@
 "AddonInfo"
 {
-	"addontitle"			"R1Delta Titanfall1.5 Fork"
+	"addontitle"			"R1Delta Titanfall1.5"
 	"addonDescription"		"The greatest tool for modding in Weapons and Titans."
-	"addonversion"			"1.0.0"
-	"addonauthor"			"Yoshi the Hut, Credits to R1Delta Crew"
+	"addonversion"			"1.1.3"
+	"addonauthor"			"Yoshi the Hut"
 
 	"addonContent_Script"	"1"
 }

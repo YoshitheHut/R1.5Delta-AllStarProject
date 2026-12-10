@@ -36,24 +36,17 @@ function main()
 	RegisterSignal( "TitanEjectionStarted" )
 	RegisterSignal( "EjectLand" )
 
-	//IncludeFile("Yoshi's_TitanCreator")
-	//setUp( 3 )
-
 	level.hatchModels <- {}
 	level.hatchModels[ ATLAS_MODEL ] <- ATLAS_HATCH_PANEL
 	level.hatchModels[ STRYDER_MODEL ] <- STRYDER_HATCH_PANEL
 	level.hatchModels[ OGRE_MODEL ] <- OGRE_HATCH_PANEL
-	//level.hatchModels[ DESTROYER_MODEL ] <- DESTROYER_HATCH_PANEL
-
-	//level.hatchModels[ LEGION_MODEL ] <- STRYDER_HATCH_PANEL
+	level.hatchModels[ "models/titans/destroyer/destroyer_titan.mdl" ] <- "models/titans/destroyer/destroyer_titan_hatch_panel.mdl"
 
 	level.rodeoHitBoxNumber <- {}
 	level.rodeoHitBoxNumber[ ATLAS_MODEL ] <- 34
 	level.rodeoHitBoxNumber[ STRYDER_MODEL ] <- 50
 	level.rodeoHitBoxNumber[ OGRE_MODEL ] <- 41
-	//level.rodeoHitBoxNumber[ DESTROYER_MODEL ] <- 30
-
-	//level.rodeoHitBoxNumber[ LEGION_MODEL ] <- 53
+	level.rodeoHitBoxNumber[ "models/titans/destroyer/destroyer_titan.mdl" ] <- 30
 
 	local loop_max = MasterModdedTitans.len()
 	for( local E = 0; E < loop_max; E++ )
@@ -67,9 +60,6 @@ function main()
 	}
 
 	Globalize( CodeCallback_PlayerInTitanCockpit )
-
-	Globalize( CreateChargeCannon )
-	Globalize( LoadoutContainsChargeCannon )
 
 	Globalize( AddPanelToTitan )
 	Globalize( UpdateTitanPanel	)
@@ -87,6 +77,9 @@ function main()
 	Globalize( TransferShoulderTurret_threaded )
 	Globalize( LoadoutContainsRocketPodWeapon )
 
+	Globalize( CreateChargeCannon )
+	Globalize( LoadoutContainsChargeCannon )
+
 	AddSoulInitFunc( Titan_ShoulderTurretInit )
 	AddSoulInitFunc( AddPanelToTitan )
 	AddSoulInitFunc( SetRodeoHitBoxNumberOnSoul )
@@ -94,10 +87,6 @@ function main()
 	AddSoulTransferFunc( SmartAmmo_TransferMissileLockons )
 	AddSoulSettingsChangeFunc( UpdateTitanPanel )
 	AddSoulSettingsChangeFunc( SetRodeoHitBoxNumberOnSoul )
-
-	AddSoulDeathFunc( Titan_RodeoPanelCleanup )
-	AddSoulDeathFunc( Titan_RocketPodsCleanup )
-	AddSoulDeathFunc( Titan_ShoulderTurretCleanup )
 
 	AddSoulDeathFunc( Titan_RodeoPanelCleanup )
 	AddSoulDeathFunc( Titan_RocketPodsCleanup )
@@ -124,6 +113,7 @@ function main()
 	table.fire <- "fire"
 	file.chargeCannonAnims <- table
 
+
 	file.titanVOEjectNotifyDist <- 2000 * 2000
 
 	if ( IsServer() )
@@ -142,7 +132,7 @@ function main()
 		PrecacheModel( ROCKET_POD_MODEL_ATLAS_LEFT )
 		PrecacheModel( ROCKET_POD_MODEL_OGRE_LEFT )
 		PrecacheModel( ROCKET_POD_MODEL_STRYDER_LEFT )
-		//PrecacheModel( ROCKET_POD_MODEL_DESTROYER_LEFT )
+		PrecacheModel( "models/titans/destroyer/destroyer_titan_hatch_panel.mdl" )
 		PrecacheModel( "models/industrial/bolt_tiny01.mdl" )
 
 		PrecacheModel( SHOULDER_CHARGE_CANNON_MODEL )
@@ -439,13 +429,11 @@ function GetRocketPodModel( playerSettings )
 		case "special_stryder":
 		case "stryder":
 			return ROCKET_POD_MODEL_STRYDER_LEFT
-
 		case "special_ogre":
 		case "ogre":
 			return ROCKET_POD_MODEL_OGRE_LEFT
-		//case "destroyer":
-			//return ROCKET_POD_MODEL_DESTROYER_LEFT
-		
+		case "destroyer":
+			return "models/Titans/ogre/ogre_titan_L_rocket_pod.mdl"
 		case "special_atlas":
 		case "atlas":
 		default:
@@ -851,7 +839,6 @@ function PlayChargeCannonAnim( animationString, soul )
 }
 Globalize( PlayChargeCannonAnim )
 
-
 function NPC_GetNuclearPayload( npc )
 {
 	if ( !( "nuclearCore" in npc.s ) )
@@ -1226,7 +1213,7 @@ function TitanEjectPlayer( ejectTitan, instant = false )
 		if ( ejectTitanIsPlayer )
 			thread TemporarilyNonSolidPlayer( e.player )
 
-		local lookDown = !IsAlive( ejectTitan ) || ( rider.GetTeam() != ejectTitan.GetTeam() )
+		local lookDown = !IsAlive( ejectTitan ) || !ShouldPreventFriendlyFire( rider, ejectTitan )
 		if ( rider.IsPlayer() )
 			ThrowRiderIntoAir( rider, titanOrigin, titan, ejectAngles, speed, lookDown )
 		else
@@ -1251,7 +1238,7 @@ function TitanEjectPlayer( ejectTitan, instant = false )
 		thread EjectFlightTracker( e.player )
 	}
 
-	if ( ejectTitanIsPlayer && IsAlive( rider ) && IsAlive( e.player ) && ( rider.GetTeam() != e.player.GetTeam() ) )
+	if ( ejectTitanIsPlayer && IsAlive( rider ) && IsAlive( e.player ) && !ShouldPreventFriendlyFire( rider, e.player ) )
 		thread LookAtEachOther( rider, e.player )
 
 	if ( ejectTitanIsPlayer )
@@ -1319,7 +1306,6 @@ function TitanEjectPlayer( ejectTitan, instant = false )
 function TitanEjectVO( player, titanOrigin )
 {
 	local titans = GetAllTitans()
-	local team = player.GetTeam()
 	local voEnum
 
 
@@ -1330,17 +1316,17 @@ function TitanEjectVO( player, titanOrigin )
 		if ( titan == player )
 			continue
 
-		if ( team == titan.GetTeam() )
+		if ( ShouldPreventFriendlyFire( player, titan ) )
 		{
 			if ( DistanceSqr( titanOrigin, titan.GetOrigin() ) > file.titanVOEjectNotifyDist )
-				return
+				continue
 
 			voEnum = eTitanVO.FRIENDLY_EJECTED
 		}
 		else
 		{
 			if ( !ShouldCalloutEjection( player, titanOrigin, titan ) )
-				return
+				continue
 
 			voEnum = eTitanVO.ENEMY_EJECTED
 		}
@@ -1695,7 +1681,7 @@ function TitanStagger( titan, damageInfo )
 		case eDamageSourceId.mp_titanweapon_dumbfire_rockets:
 		case eDamageSourceId.mp_titanweapon_salvo_rockets:
 		case eDamageSourceId.mp_titanweapon_shotgun:
-		case eDamageSourceId.mp_weapon_mega4:
+		case eDamageSourceId.mp_titanweapon_charge_cannon:
 //		case eDamageSourceId.rodeo_caber:
 			titan.SetStaggering()
 			titan.s.lastStaggerTime = Time()

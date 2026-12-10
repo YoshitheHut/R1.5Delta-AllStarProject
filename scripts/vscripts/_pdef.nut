@@ -35,11 +35,8 @@ function InitPersistence()
     AddPersistenceKey("haveSeenCustomCoop", "bool")
 
 	Globalize( add_setfile_persistance )
-	Globalize( add_setfile_persistance2 )
-	Globalize( add_setfile_pdef )
 
-	IncludeFile( "Yoshi's_All-Stars" )
-	//IncludeFile("Yoshi's_TitanCreator")
+
 
     ::gameModes <- {
         tdm = 0
@@ -59,7 +56,7 @@ function InitPersistence()
         tmfd = 14
         tmfdp = 15
 		bb = 16
-		auto_ttdm = 17
+		uplink = 17
     }
 
     AddPersistenceEnum("gameModes", gameModes)
@@ -72,6 +69,10 @@ function InitPersistence()
 	    lts = 4
 	    mfd = 5
 	    coop = 6
+	    wlts = 7
+	    mfdp = 8
+	    ps = 9
+	    scv = 10
     }
 
     AddPersistenceEnum("gameModesWithLoadouts", gameModesWithLoadouts)
@@ -118,6 +119,7 @@ function InitPersistence()
 	    mp_sandtrap	= 25			// DLC 3
 		mp_nest2 = 26
 		mp_mia = 27
+		mp_npe = 28
     }
 
     AddPersistenceEnum("maps", maps)
@@ -164,13 +166,12 @@ function InitPersistence()
 	    mp_ability_sonar = 38
 
 	    mp_titanweapon_shotgun = 39
-	    mp_weapon_mega1 = 40 // Valkyrie
-	    mp_weapon_mega2 = 41 // Twin-B
-	    mp_weapon_mega3 = 42 // Thunderbolt (minigun)
-	    mp_weapon_mega4 = 43 // Charge Cannon
+	    mp_weapon_sr_valkyrie = 40 // Valkyrie
+	    mp_weapon_twinb_shotgun = 41 // Twin-B
+	    mp_titanweapon_minigun = 42 // Thunderbolt (minigun)
+	    mp_titanweapon_charge_cannon = 43 // Charge Cannon
 	    mp_titanweapon_shoulder_turret = 44
 		mp_weapon_mega5 = 45
-		mp_weapon_mega6 = 46
     }
 
     AddPersistenceEnum("loadoutItems", loadoutItems)
@@ -237,28 +238,24 @@ function InitPersistence()
 
     AddPersistenceEnum("pilotMod", pilotMod)
 
-	::titanSetFile <- {
-		NULL = 0
-		titan_atlas = 1
-		titan_ogre = 2
-		titan_stryder = 3
+    ::titanSetFile <- {
+        NULL = 0
+	    titan_atlas = 1
+	    titan_ogre = 2
+	    titan_stryder = 3
 		titan_legion = 4
 		titan_scorch = 5
-		titan_tone = 6
-		titan_ion = 7
-		titan_ronin = 8
-		titan_northstar = 9
-	}
-
-	//add_setfile_persistance()
+		titan_ion = 6
+		titan_tone = 7
+		titan_northstar = 8
+		titan_ronin = 9
+    }
+		//titan_legion = 4
+		//titan_scorch = 5
 
     AddPersistenceEnum("titanSetFile", titanSetFile)
 
-	//IncludeFile( "Yoshi's_All-Stars" )
-
-	//IncludeFile("Yoshi's_TitanCreator")
-
-	//setUp( 2 )
+	IncludeFile( "Yoshi's_All-Stars" )
 
     ::titanMod <- {
         NULL = 0
@@ -291,7 +288,9 @@ function InitPersistence()
 	    burn_mod_titan_shotgun = 27
 	    burn_mod_thunderbolt = 28
 	    burn_mod_charge_cannon = 29
-		full_burst = 30
+	    hydraulic_launcher = 30
+	    plasma_rifle = 31
+		full_burst = 32
     }
 
     AddPersistenceEnum("titanMod", titanMod)
@@ -333,11 +332,7 @@ function InitPersistence()
 	    pas_hyper_core = 8
 	    pas_marathon_core = 9
 	    pas_build_up_nuclear_core = 10
-		pas_burst_boosters = 11
-		pas_flight_core = 12
-		//pas_pilot_link = 13
-		//pas_dual_tactical = 14
-    }//watch my new passives bite me in the ass later, my game seems to crash every so often already cause of the amount of stuff i added.
+    }
 
     AddPersistenceEnum("titanPassive", titanPassive)
 
@@ -484,8 +479,8 @@ function InitPersistence()
     AddPersistenceKey("titanSpawnLoadout.isCustom", "bool")
     AddPersistenceKey("titanSpawnLoadout.index", "int")
 
-    AddPersistenceArray("pilotLoadouts", 19)
-    AddPersistenceArray("titanLoadouts", 19)
+    AddPersistenceArray("pilotLoadouts", 27)
+    AddPersistenceArray("titanLoadouts", 27)
 
     AddPersistenceKey("pilotLoadouts.name", "string")
     AddPersistenceKey("pilotLoadouts.primary", "loadoutItems")
@@ -511,10 +506,6 @@ function InitPersistence()
     AddPersistenceKey("titanLoadouts.passive2", "titanPassive")
     AddPersistenceKey("titanLoadouts.decal", "titanDecals")
     AddPersistenceKey("titanLoadouts.voiceChoice", "titanOS")
-	
-
-	//I hate loadout validation so much
-	//You can bypass ts with a single UI script but when I try to mod legitimately I'm screwed over
 
     ::modsCombined <- {
 	    mp_weapon_car_iron_sights = 0,
@@ -637,22 +628,28 @@ function InitPersistence()
 		mp_weapon_rocket_launcher_guided_missile = 109,
 		mp_weapon_mgl_long_fuse = 110,
 
-		mp_weapon_mega1_aog = 111,
-		mp_weapon_mega1_scope_4x = 112,
-		mp_weapon_mega1_scope_6x = 113,
-		mp_weapon_mega1_extended_ammo = 114,
-		mp_weapon_mega1_silencer = 115,
-		mp_weapon_mega1_stabilizer = 116,
-		mp_weapon_mega1_burn_mod_valkyrie = 117,
+		mp_weapon_sr_valkyrie_aog = 111,
+		mp_weapon_sr_valkyrie_scope_4x = 112,
+		mp_weapon_sr_valkyrie_scope_6x = 113,
+		mp_weapon_sr_valkyrie_extended_ammo = 114,
+		mp_weapon_sr_valkyrie_silencer = 115,
+		mp_weapon_sr_valkyrie_stabilizer = 116,
+		mp_weapon_sr_valkyrie_burn_mod_valkyrie = 117,
 
-		mp_weapon_mega2_spread_increase_sg = 118,
-		mp_weapon_mega2_silencer = 119,
-		mp_weapon_mega2_burn_mod_twinb = 120,
+		mp_weapon_twinb_shotgun_spread_increase_sg = 118,
+		mp_weapon_twinb_shotgun_silencer = 119,
+		mp_weapon_twinb_shotgun_burn_mod_twinb = 120,
 
-		mp_weapon_mega3_burn_mod_thunderbolt = 121,
-		mp_weapon_mega4_burn_mod_charge_cannon = 122
-		
-		mp_titanweapon_shotgun_full_burst = 123
+		mp_titanweapon_minigun_burn_mod_thunderbolt = 121,
+		mp_titanweapon_charge_cannon_burn_mod_charge_cannon = 122,
+
+		mp_titanweapon_triple_threat_hydraulic_launcher = 123
+		mp_weapon_sniper_scope_10x = 124,
+		mp_weapon_sniper_scope_12x = 125
+		mp_weapon_dmr_scope_10x = 126,
+		mp_weapon_dmr_scope_12x = 127
+		mp_titanweapon_shotgun_plasma_rifle = 128
+		mp_weapon_semipistol_slammer = 129
     }
 
     AddPersistenceEnum("modsCombined", modsCombined)
@@ -719,7 +716,25 @@ function InitPersistence()
 	    ["burn_card_pack_4"] = 52,
 	    ["burn_card_pack_5"] = 53,
 
-	    challenges = 54
+	    challenges = 54,
+
+	    ["pilot_custom_loadout_20"] = 55,
+	    ["pilot_custom_loadout_21"] = 56,
+	    ["pilot_custom_loadout_22"] = 57,
+	    ["pilot_custom_loadout_23"] = 58,
+	    ["pilot_custom_loadout_24"] = 59,
+	    ["pilot_custom_loadout_25"] = 60,
+	    ["pilot_custom_loadout_26"] = 61,
+	    ["pilot_custom_loadout_27"] = 62,
+
+	    ["titan_custom_loadout_20"] = 63,
+	    ["titan_custom_loadout_21"] = 64,
+	    ["titan_custom_loadout_22"] = 65,
+	    ["titan_custom_loadout_23"] = 66,
+	    ["titan_custom_loadout_24"] = 67,
+	    ["titan_custom_loadout_25"] = 68,
+	    ["titan_custom_loadout_26"] = 69,
+	    ["titan_custom_loadout_27"] = 70
     }
 
     AddPersistenceEnum("unlockRefs", unlockRefs)
@@ -742,8 +757,6 @@ function InitPersistence()
     AddPersistenceKey("newUnlocks", "bool")
     AddPersistenceArray("newTitanDecals", "titanDecals")
     AddPersistenceKey("newTitanDecals", "bool")
-
-	
 
     ::burnCard <- {
 	    NULL = 0,
@@ -821,6 +834,11 @@ function InitPersistence()
 	    ["bc_titan_shield_wall_m2"] = 72,
 	    ["bc_titan_melee_m2"] = 73,
 	    ["bc_extra_dash"] = 74,
+	    bc_valkyrie_m2 = 75,			
+	    bc_twinb_m2 = 76,			
+	    bc_titan_shotgun_m2 = 77,	
+	    bc_thunderbolt_m2 = 78,		
+	    bc_titan_charge_cannon_m2 = 79,
     }
 	::struct_activeBurnCardData <- {
 		cardRef = null,
@@ -860,6 +878,9 @@ function InitPersistence()
     AddPersistenceKey("currentBurnCardPile", "int")
     AddPersistenceArray("currentBurnCardOffset", 3)
     AddPersistenceKey("currentBurnCardOffset", "int")
+
+    AddPersistenceKey("currentBurnCardSortType", "int")
+    AddPersistenceKey("currentBurnCardSortIsReversed", "bool")
 
     AddPersistenceArray("burnCardDeck", 1000)
     AddPersistenceKey("burnCardDeck", "burnCard")
@@ -1168,11 +1189,15 @@ function InitPersistence()
 	    quit_early = 3
     }
 
+    AddPersistenceEnum("eMatchValid", eMatchValid)
+
     AddPersistenceArray("ranked.gems", 135)
     AddPersistenceKey("ranked.gems.gemScore", "float")
     AddPersistenceKey("ranked.gems.gemState", "eGemState")
     AddPersistenceKey("ranked.previousGemCount", "int")
     AddPersistenceArray("ranked.previousGems", 6)
+    AddPersistenceKey("ranked.previousGems.gemScore", "float")
+    AddPersistenceKey("ranked.previousGems.gemState", "eGemState")
     AddPersistenceKey("ranked.currentRank", "int")
     AddPersistenceKey("ranked.isPlayingRanked", "bool")
     AddPersistenceArray("ranked.sponsorHash", 15)
@@ -1768,6 +1793,104 @@ function InitPersistence()
     AddPersistenceKey("dailychallenges.progress", "float")
     AddPersistenceKey("dailychallenges.previousProgress", "float")
 
+    // Achievements (_achievements.nut). They are stored like challenges: the progress the server last worked out for the
+    // player, complete once it reaches the achievement's goal.
+    ::achievement <- {
+	    ach_best_in_class = 0,
+	    ach_all_charged_up = 1,
+	    ach_pull = 2,
+	    ach_pull_harder = 3,
+	    ach_all_the_cards = 4,
+	    ach_my_robot_army = 5,
+	    ach_refuge = 6,
+	    ach_i_like_a_challenge = 7,
+	    ach_imc_pilot = 8,
+	    ach_militia_pilot = 9,
+	    ach_my_generation = 10,
+	    ach_imc_elite_pilot = 11,
+	    ach_militia_elite_pilot = 12,
+	    ach_death_from_above = 13,
+	    ach_build_yourself = 14,
+	    ach_customize_your_ride = 15,
+	    ach_halfway_there = 16,
+	    ach_maxed_out = 17,
+	    ach_flag_runner = 18,
+	    ach_i_wore_em_down = 19,
+	    ach_pilot_hunter = 20,
+	    ach_captured_everything = 21,
+	    ach_i_stand_alone = 22,
+	    ach_ive_seen_it_all = 23,
+	    ach_ride_em_cowboy = 24,
+	    ach_like_a_vacation = 25,
+	    ach_look_around = 26,
+	    ach_all_the_hardware = 27,
+	    ach_vortex_volley = 28,
+	    ach_frequent_flyer = 29,
+	    ach_i_killed_them_all = 30,
+	    ach_freerunner = 31,
+	    ach_gen_10 = 32,
+	    ach_superior_in_every_way = 33,
+	    ach_titanfall = 34,
+	    ach_swampland_victor = 35,
+	    ach_swampland_connoisseur = 36,
+	    ach_its_safer_here = 37,
+	    ach_tree_runner = 38,
+	    ach_runoff_victor = 39,
+	    ach_runoff_connoisseur = 40,
+	    ach_side_pipe = 41,
+	    ach_blood_water = 42,
+	    ach_wargames_victor = 43,
+	    ach_wargames_connoisseur = 44,
+	    ach_faded = 45,
+	    ach_super_faded = 46,
+	    ach_haven_victor = 47,
+	    ach_haven_connoisseur = 48,
+	    ach_executioner = 49,
+	    ach_overkill = 50,
+	    ach_export_victor = 51,
+	    ach_export_connoisseur = 52,
+	    ach_its_a_trap = 53,
+	    ach_hidden_export = 54,
+	    ach_digsite_victor = 55,
+	    ach_digsite_connoisseur = 56,
+	    ach_dirt_nap = 57,
+	    ach_gravesite = 58,
+	    ach_backwater_victor = 59,
+	    ach_backwater_connoisseur = 60,
+	    ach_rejected = 61,
+	    ach_predator = 62,
+	    ach_sandtrap_victor = 63,
+	    ach_sandtrap_connoisseur = 64,
+	    ach_cold_desert = 65,
+	    ach_the_bigger_they_are = 66,
+	    ach_zone18_victor = 67,
+	    ach_zone18_connoisseur = 68,
+	    ach_swift_justice = 69,
+	    ach_easy_targets = 70,
+	    ach_high_roller = 71,
+	    ach_big_spender = 72,
+	    ach_ill_take_cash = 73,
+	    ach_the_voices_are_in_my_head = 74,
+	    ach_all_day_every_day = 75,
+	    ach_for_we_are_today = 76,
+	    ach_twos_good_but_i_want_three = 77,
+	    ach_ive_got_a_name_for_that_one = 78,
+	    ach_thats_quite_a_collection = 79,
+	    ach_i_could_get_used_to_this = 80,
+	    ach_stars_shine_brightest = 81,
+	    ach_in_the_darkest_of_night = 82,
+	    ach_hitting_my_stride = 83,
+	    ach_im_on_fire = 84,
+	    ach_going_pro = 85,
+	    ach_stay_gold = 86,
+	    ach_too_legit_to_quit = 87,
+    }
+
+    AddPersistenceEnum("achievement", achievement)
+
+    AddPersistenceArray("achievements", "achievement")
+    AddPersistenceKey("achievements.progress", "float")
+
     AddPersistenceArray("activeDailyChallenges", 9)
     AddPersistenceKey("activeDailyChallenges.ref", "dailychallenge")
     AddPersistenceKey("activeDailyChallenges.day", "int")
@@ -1783,6 +1906,9 @@ function InitPersistence()
     AddPersistenceKey("newRegenChallenges", "bool")
     AddPersistenceKey("dailyChallengeDayIndex", "int")
     AddPersistenceKey("newDailyChallenges", "bool")
+
+    // The achievement whose art the player picked as the lobby background (Personal Stats > Achievements), or ""
+    AddPersistenceKey("lobbyBackground", "string")
 
     AddPersistenceKey("ach_campaignWonAllLevelsIMC", "int")
     AddPersistenceKey("ach_campaignWonAllLevelsMCOR", "int")
@@ -1886,7 +2012,7 @@ function InitPersistence()
     AddPersistenceKey("savedScoreboardData.campaign", "bool")
     AddPersistenceKey("savedScoreboardData.ranked", "bool")
     AddPersistenceKey("savedScoreboardData.hadMatchLossProtection", "bool")
-    AddPersistenceArray("savedScoreboardData.playersIMC", 8)
+    AddPersistenceArray("savedScoreboardData.playersIMC", 32)
     AddPersistenceKey("savedScoreboardData.playersIMC.name", "string")
     AddPersistenceKey("savedScoreboardData.playersIMC.xuid", "string")
     AddPersistenceKey("savedScoreboardData.playersIMC.level", "int")
@@ -1901,7 +2027,7 @@ function InitPersistence()
     AddPersistenceKey("savedScoreboardData.playersIMC.playingRanked", "bool")
     AddPersistenceKey("savedScoreboardData.playersIMC.rank", "int")
     AddPersistenceKey("savedScoreboardData.playersIMC.matchPerformance", "float")
-    AddPersistenceArray("savedScoreboardData.playersMCOR", 8)
+    AddPersistenceArray("savedScoreboardData.playersMCOR", 32)
     AddPersistenceKey("savedScoreboardData.playersMCOR.name", "string")
     AddPersistenceKey("savedScoreboardData.playersMCOR.xuid", "string")
     AddPersistenceKey("savedScoreboardData.playersMCOR.level", "int")
@@ -1949,7 +2075,7 @@ function InitPersistence()
     AddPersistenceKey("savedCoopData.players.enemyType.killCount", "int")
     AddPersistenceKey("savedCoopData.players.enemyType.turretKillCount", "int")
 
-    AddPersistenceArray("mapHistory", 24)
+    AddPersistenceArray("mapHistory", "maps")
     AddPersistenceKey("mapHistory", "int")
     AddPersistenceArray("modeHistory", 10)
     AddPersistenceKey("modeHistory", "int")
@@ -2014,11 +2140,7 @@ function InitPersistence()
 
     AddPersistenceKey("playlistAnnouncementSeen", "bool")
 	AddPersistenceKey("delta.everythingUnlocked", "bool")
-
-	//AddPersistenceArray( "BlackMarketAutoRun", 15 )// Keep it short, the menu can't handle THAT much
-
 }
-
 function IsDelta() {
     return !GetConVarBool("net_secure")
 }
@@ -2209,46 +2331,10 @@ function testpdef() {
 		printt(k, PersistenceGetEnumItemNameForIndex("unlockRefs", k))
 }
 
-function add_setfile_pdef( setfile_ref )
-{
-	local loop_max = MasterModdedTitans.len()
-	for( local E = 0; E < loop_max; E++ )
-	{
-		if( loop_max > 0 )
-		{
-			local t_a = MasterModdedTitans[ E ]
-			
-			if ( t_a.setfile == setfile_ref )
-			{
-				local titan_integer = E + BASE_TITAN_COUNT
-
-				return titan_integer
-			}
-		}
-	}
-}
-
-function add_setfile_persistance2( file, placement )
+function add_setfile_persistance( file, placement )
 {
 	::titanSetFile[ file ] <- placement
 	//printt(::titanSetFile)
-}
-
-function add_setfile_persistance()
-{
-	local loop_max = MasterModdedTitans.len()
-	for( local E = 0; E < loop_max; E++ )
-	{
-		if( loop_max > 0 )
-		{
-			local t_a = MasterModdedTitans[ E ]
-
-			::titanSetFile[ t_a.setfile ] <- E + BASE_TITAN_COUNT
-
-			printl( ::titanSetFile )
-			
-		}
-	}
 }
 
 InitPersistence()

@@ -10,8 +10,6 @@ function main()
 	RegisterSignal( "LandedOnTitan" )
 
 	level.coopRodeoGraceTime <- 90 //1m 30s
-	//IncludeFile("Yoshi's_TitanCreator")
-	//setUp( 1 )
 }
 
 function ForceWeaponSwitchForRodeo( player )
@@ -208,7 +206,6 @@ function HumanRodeoViewCone( human, titanType )
 
 	switch ( titanType )
 	{
-		//case "special_atlas":
 		case "atlas":
 			human.PlayerCone_SetMinYaw( -140 )
 			human.PlayerCone_SetMaxYaw( 35 )
@@ -216,20 +213,10 @@ function HumanRodeoViewCone( human, titanType )
 			human.PlayerCone_SetMaxPitch( 40 )
 			break
 
-		//case "special_ogre":
 		case "ogre":
 			human.PlayerCone_SetMinYaw( -110 )
 			human.PlayerCone_SetMaxYaw( 70 )
 			human.PlayerCone_SetMinPitch( -60 )
-			human.PlayerCone_SetMaxPitch( 40 )
-			break
-
-		case "special_stryder":
-		case "special_atlas":
-		case "special_ogre":
-			human.PlayerCone_SetMinYaw( -100 )
-			human.PlayerCone_SetMaxYaw( 100 )
-			human.PlayerCone_SetMinPitch( -40 )
 			human.PlayerCone_SetMaxPitch( 40 )
 			break
 
@@ -240,11 +227,20 @@ function HumanRodeoViewCone( human, titanType )
 			human.PlayerCone_SetMaxPitch( 35 )
 			break
 
-		case "slammer": //Who tf is slammer??? -Yoshi
+		case "slammer":
 			human.PlayerCone_SetMinYaw( -100 )
 			human.PlayerCone_SetMaxYaw( 60 )
 			human.PlayerCone_SetMinPitch( -35 )
 			human.PlayerCone_SetMaxPitch( 35 )
+			break
+		
+		case "special_stryder":
+		case "special_atlas":
+		case "special_ogre":
+			human.PlayerCone_SetMinYaw( -100 )
+			human.PlayerCone_SetMaxYaw( 100 )
+			human.PlayerCone_SetMinPitch( -40 )
+			human.PlayerCone_SetMaxPitch( 40 )
 			break
 	}
 }
@@ -254,13 +250,11 @@ function MoveToLegalSolidFromTitan( mover, titan )
 	printtodiag( Time() + ": MoveToLegalSolidFromTitan(): mover = " + mover + ", titan = " + titan + "\n" )
 
 	Assert( mover.IsPlayer() )
-
 	local attachment = BMT_RodeoOverride( titan )//titan.LookupAttachment( "hijack" )
 	//if ( GetSoulTitanType( titan.GetTitanSoul() ) == "special_ogre" )//modded
 		//attachIndex = titan.LookupAttachment( "chestfocus" )//chestfocus
 	
 	local attachIndex = titan.LookupAttachment( attachment )
-
 	local start = titan.GetAttachmentOrigin( attachIndex )
 	local end = mover.GetOrigin()
 
@@ -316,7 +310,7 @@ function PlayerBeginsRodeo( player, rodeoPackage, titan )
 	player.SetNameVisibleToEnemy( false )
 
 	local soul = titan.GetTitanSoul()
-	local sameTeam = player.GetTeam() == titan.GetTeam()
+	local sameTeam = ShouldPreventFriendlyFire( player, titan )
 	local playerWasEjecting = player.pilotEjecting // have to store this off here because the "RodeoStarted" signal below ends eject, so it will be too late to check it in actual rodeo function
 
 	local e = {}
@@ -356,9 +350,16 @@ function PlayerBeginsRodeo( player, rodeoPackage, titan )
 
 				player.rodeoDisabledTime = Time() + 1.25
 
-				// show name of the pilot again
-				player.SetNameVisibleToFriendly( true )
-				player.SetNameVisibleToEnemy( true )
+				if ( IsFFABased() )
+				{
+					player.SetNameVisibleToFriendly( false )
+					player.SetNameVisibleToEnemy( false )
+				}
+				else
+				{
+					player.SetNameVisibleToFriendly( true )
+					player.SetNameVisibleToEnemy( true )
+				}
 
 				player.ClearAnimViewEntity()
 
@@ -514,7 +515,7 @@ function PlayerLerpsIntoTitanRodeo( player, titan, package, doHatchRip = false, 
 		case RODEO_APPROACH_FALLING_FROM_ABOVE:
 			SetRodeoAnimsFromPackage( sequence, package )
 
-			local animStartPos = player.Anim_GetStartForRefEntity( sequence.thirdPersonAnim, titan, sequence.attachment )//modded the attachment here
+			local animStartPos = player.Anim_GetStartForRefEntity( sequence.thirdPersonAnim, titan, "hijack" )
 		//	printt( "distance " + Distance( player.GetOrigin(), animStartPos.origin ) )
 			local dist = Distance( player.GetOrigin(), animStartPos.origin )
 			local velocity = player.GetVelocity().Length()
@@ -554,7 +555,7 @@ function PlayerLerpsIntoTitanRodeo( player, titan, package, doHatchRip = false, 
 	if ( !( player in soul.rodeoRiderTracker ) )
 	{
 		soul.rodeoRiderTracker[ player ] <- true
-		if ( titan.GetTeam() == player.GetTeam() )
+		if ( ShouldPreventFriendlyFire( titan, player ) )
 		{
 			AddPlayerScore( player, "HitchRide" )
 			AddPlayerScore( titan, "GiveRide" )
@@ -858,7 +859,7 @@ function SpectreRodeo( spectre, titan )
 {
 	local package = GetRodeoPackageSpectre( spectre, titan )
 	Assert ( package != null )
-	printl(titan)
+
 	SpectreBeginsRodeo( spectre, package, titan )
 }
 Globalize( SpectreRodeo )
@@ -874,7 +875,7 @@ function SpectreBeginsRodeo( spectre, rodeoPackage, titan )
 	Assert( spectre.IsSpectre() )
 
 	local soul = titan.GetTitanSoul()
-	local sameTeam = spectre.GetTeam() == titan.GetTeam()
+	local sameTeam = ShouldPreventFriendlyFire( spectre, titan )
 
 	if ( sameTeam )
 	{
@@ -985,7 +986,6 @@ function SpectreLerpsIntoTitanRodeo( spectre, soul, package )
 	soul.GetTitan().EndSignal( "Disconnected" )
 
 	local attachment 	= BMT_RodeoOverride( soul.GetTitan() )
-
 	local blendTime 	= null
 	local jumpFirst 	= false
 
@@ -1020,6 +1020,7 @@ function SpectreLerpsIntoTitanRodeo( spectre, soul, package )
 		local vec = soul.GetTitan().GetOrigin() - spectre.GetOrigin()
 		local angles = VectorToAngles( vec )
 		spectre.SetAngles( angles )
+
 		local parent_string = BMT_RodeoOverride( soul.GetTitan() )
 
 		spectre.SetParent( soul.GetTitan(), parent_string, false, parentBlend )
@@ -1045,12 +1046,11 @@ function SpectreLerpsIntoTitanRodeo( spectre, soul, package )
 function SpectreRipsOpenTitanHatch( spectre, soul, e )
 {
 	local titanType = GetSoulTitanType( soul )
+	local hatchRipSoundInterior = "Rodeo_" + titanType + "_Hatch_Ripoff_Interior"
+	local hatchRipSoundExterior = "Rodeo_" + titanType + "_Hatch_Ripoff_Exterior"
 
 	if ( titanType == "special_stryder" || titanType == "special_atlas" || titanType == "special_ogre" )
 		titanType = "stryder"
-
-	local hatchRipSoundInterior = "Rodeo_" + titanType + "_Hatch_Ripoff_Interior"
-	local hatchRipSoundExterior = "Rodeo_" + titanType + "_Hatch_Ripoff_Exterior"
 
 	OnThreadEnd(
 		function() : ( spectre, soul, hatchRipSoundInterior, hatchRipSoundExterior )
@@ -1088,7 +1088,6 @@ function SpectreRipsOpenTitanHatch( spectre, soul, e )
 
 
 	local attachment = BMT_RodeoOverride( soul.GetTitan() )
-
 	local thirdPersonAnim 		= GetAnimFromAlias( titanType, anims.thirdPersonAnimAlias_PanelOpen )
 
 	e.soul <- soul

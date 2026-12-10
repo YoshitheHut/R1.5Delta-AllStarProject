@@ -101,10 +101,10 @@ function MasterTitanCreation( file, type, emb_ove, unl_lv, p_name, p_desc, t_img
 
 	//printt( titan_array_name )
 	
-	//::Titans_Enum_Placement <- ::Titans_Enum_Placement + 1
+	::Titans_Enum_Placement <- ::Titans_Enum_Placement + 1
 	//printl(::Titans_Enum_Placement)
 	
-	//add_setfile_persistance2( file, ::Titans_Enum_Placement )
+	//add_setfile_persistance( file, ::Titans_Enum_Placement )
 	//CreateBlackMarketModdedItems( Titans_Enum_Placement - BASE_TITAN_COUNT )
 }
 //holy shit i have the entire alphabet

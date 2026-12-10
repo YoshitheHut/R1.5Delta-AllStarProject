@@ -85,13 +85,12 @@ function GiveNPCTitanTacticalAbility( titan )
 
 		switch ( weaponName )
 		{
-		//case "mp_weapon_mega5":// dunno how itll affect the game but may aswell try
 		case "mp_titanweapon_vortex_shield":
 			abilityType = TTA_VORTEX
 			break
 
 		case "mp_titanability_smoke":
-		case "mp_weapon_mega4": //added by kwanyongjung
+		case "mp_titanweapon_charge_cannon": //added by kwanyongjung
 			abilityType = TTA_SMOKE
 			break
 
@@ -110,7 +109,6 @@ function GiveNPCTitanTacticalAbility( titan )
 
 function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
 {
-	printl( "player given ")
 	if ( IsTrainingLevel() )
 		return
 
@@ -151,6 +149,7 @@ function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
 	if ( table.secondaryWeapon )
 		titan.GiveWeapon( table.secondaryWeapon, table.secondaryWeaponMods )
 
+	
 	if ( table.offhandWeapons )
 	{
 	    local offhands = table.offhandWeapons
@@ -229,7 +228,7 @@ function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
 	// Give Titan it's signature active ability
 	titan.TakeOffhandWeapon( 2 )
 
-	titan.GiveOffhandWeapon( "mp_titanability_fusion_core", 2 )//You COULD interject here for fully custom cores
+	titan.GiveOffhandWeapon( "mp_titanability_fusion_core", 2 )
 
 	if ( IsValid( soul.rocketPod.model ) )
 		soul.rocketPod.model.Kill()
@@ -239,15 +238,12 @@ function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
 		soul.chargeCannon.model.Kill()
 	soul.chargeCannon.model = null
 
-	local ordn = titan.GetOffhandWeapon( 0 ).GetWeaponClassName()
-	local spec = titan.GetOffhandWeapon( 1 ).GetWeaponClassName()
-
-	if ( CheckingMissilesOverwritten( ordn, spec ) )
+	if ( LoadoutContainsRocketPodWeapon( player ) )
 	{
 		CreateTitanRocketPods( soul, titan )
 	}
 
-	if ( ordn == "mp_weapon_mega4" || spec == "mp_weapon_mega4" )
+	if ( LoadoutContainsChargeCannon( player ) )
 		CreateChargeCannon( soul, titan )
 
 	if (!existingTitan)
@@ -259,6 +255,7 @@ function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
 		foreach ( callbackInfo in level.onChangeLoadoutCallbacks )
 			callbackInfo.func.acall( [callbackInfo.scope, player, table, true] )
 }
+
 
 function GiveHotDropTitanWeaponsForPlayer( player, titan )
 {
@@ -338,6 +335,7 @@ function GiveHotDropTitanWeaponsForPlayer( player, titan )
 
 	ChangeWeaponSkin( titan, titan.GetTeam() )
 }
+
 
 function GiveTitanWeaponsForLoadoutData( titan, table )
 {
@@ -426,6 +424,9 @@ function PlayerCanEject( player )
 	if ( Riff_TitanEjectIsDisabled() )
 		return false
 
+	if ( GameRules.GetGameMode() == CAPTURE_THE_TITAN && IsValid( level.teamFlag ) && level.teamFlag.GetBossPlayer() == player )
+	 	return false
+
 	return true
 }
 
@@ -480,14 +481,23 @@ function SetDecalForTitan( player )
     else
         skinIndex = GetDecalSkinForTeam( titanLoadoutDecal, team )
 
-    if ( player.IsTitan() )
-        player.SetSkin( skinIndex )
-    else
+    local titan = player.IsTitan() ? player : player.GetPetTitan()
+    if ( !IsValid( titan ) )
+        return
+
+    // Fireteam's Delta Squad and Kodai: their livery, which the stock three bodies have (GetFireteamFaction)
+    local faction = GAMETYPE == FIRETEAM ? GetFireteamFaction( team ) : null
+    if ( faction != null && faction.titanSkin != null )
     {
-        local titan = player.GetPetTitan()
-        if ( IsValid( titan ) )
-            titan.SetSkin( skinIndex )
+        local model = titan.GetModelName().tolower()
+        foreach ( body in [ "atlas_titan.mdl", "ogre_titan.mdl", "stryder_titan.mdl" ] )
+        {
+            if ( model.find( body ) != null )
+                skinIndex = faction.titanSkin
+        }
     }
+
+    titan.SetSkin( skinIndex )
 }
 
 function TryReplacementOverride( loadout_special, loadout_ordnance, weap_table, type )
@@ -538,7 +548,7 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 				}
 				return "mp_titanweapon_dumbfire_rockets"
 			
-			case "mp_titanability_bubble_shield":
+			case "mp_titanweapon_bubble_shield":
 				if ( loadout_ordnance == "mp_titanweapon_shoulder_rockets" )
 				{
 					return "mp_titanweapon_dumbfire_rockets"
@@ -564,7 +574,7 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 			case "mp_titanweapon_salvo_rockets":
 				if ( loadout_special == "mp_weapon_mega4" )
 				{
-					return "mp_titanability_bubble_shield"
+					return "mp_titanweapon_bubble_shield"
 				}
 				return "mp_weapon_mega4"
 			
@@ -583,11 +593,11 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 				return "mp_titanability_smoke"
 			
 			case "mp_titanweapon_shoulder_rockets":
-				if ( loadout_special == "mp_titanability_bubble_shield" )
+				if ( loadout_special == "mp_titanweapon_bubble_shield" )
 				{
 					return "mp_titanability_smoke"
 				}
-				return "mp_titanability_bubble_shield"
+				return "mp_titanweapon_bubble_shield"
 			
 			default:
 				if ( loadout_ordnance == "mp_titanweapon_salvo_rockets" )
@@ -597,7 +607,7 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 				if ( loadout_ordnance == "mp_titanweapon_dumbfire_rockets" )
 					return "mp_titanability_smoke"
 				if ( loadout_ordnance == "mp_titanweapon_shoulder_rockets" )
-					return "mp_titanability_bubble_shield"
+					return "mp_titanweapon_bubble_shield"
 				return "mp_titanweapon_vortex_shield"
 		}
 	}

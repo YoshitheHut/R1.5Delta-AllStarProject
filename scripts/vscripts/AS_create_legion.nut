@@ -19,7 +19,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartBulletStormCore
 	local core_end = EndBulletStormCore
 	
-	printl( "Legion Created" )
+	//printl( "Legion Created" )
 
 	MasterTitanCreation( 
 		"titan_legion", 

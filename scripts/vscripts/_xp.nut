@@ -361,6 +361,8 @@ function PlayerLeveledUp( player, newLevel )
 	{
 		player.SetPersistentVar( "ach_reachedMaxLevel", true )
 	}
+	Achievements_Check( player, "ach_halfway_there" )
+	Achievements_Check( player, "ach_maxed_out" )
 
 	local newUnlocks = GetNewUnlocks( player )
 	foreach ( itemRef in newUnlocks.items )
@@ -419,7 +421,6 @@ function DevClearAllNewStatus(player)
 	newArrays.append("newPilotPassives")
 	newArrays.append("newTitanPassives")
 	newArrays.append("newTitanOS")
-	//newArrays.append("newTitanCore")
 	newArrays.append("newUnlocks")
 	newArrays.append("newTitanDecals")
 	foreach( arrayName in newArrays )
@@ -563,6 +564,9 @@ function GenUp( player )
 		if ( regenForgedCertificationsUsed == 0 )
 			player.SetPersistentVar( "cu8achievement.ach_reachedGen10NoForgedCert", true )
 	}
+	Achievements_Check( player, "ach_my_generation" )
+	Achievements_Check( player, "ach_gen_10" )
+	Achievements_Check( player, "ach_too_legit_to_quit" )
 
 	//##############################################
 	//				Reset Challenges

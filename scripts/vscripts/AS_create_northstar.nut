@@ -20,7 +20,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartFlightCore
 	local core_end = EndFlightCore
 
-	printl( "Northstar Created" )
+	//printl( "Northstar Created" )
 
 	MasterTitanCreation( 
 		"titan_northstar", 

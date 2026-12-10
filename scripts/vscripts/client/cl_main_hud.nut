@@ -43,6 +43,7 @@ function main()
 
 	Globalize( MainHud_AddPlayer )
 	Globalize( MainHud_AddClient )
+	Globalize( ServerCallback_RankedPlayEnabled )
 	Globalize( HideFriendlyIndicatorAndCrosshairNames )
 	Globalize( ShowFriendlyIndicatorAndCrosshairNames )
 	Globalize( Create_PilotHud )
@@ -113,7 +114,7 @@ function main()
 	AddCinematicEventFlagChangedCallback( CE_FLAG_INTRO, CinematicEventFlagChanged )
 	AddCinematicEventFlagChangedCallback( CE_FLAG_CLASSIC_MP_SPAWNING, CinematicEventFlagChanged )
 	AddCinematicEventFlagChangedCallback( CE_FLAG_EOG_STAT_DISPLAY, CinematicEventFlagChanged )
-	//AddCinematicEventFlagChangedCallback( CE_FLAG_PERMANENT_HIDEHUD, CinematicEventFlagChanged )
+	AddCinematicEventFlagChangedCallback( CE_FLAG_PERMANENT_HIDEHUD, CinematicEventFlagChanged )
 
 	RegisterConCommandTriggeredCallback( "weaponSelectOrdnance", SwitchedToOrdnance )
 
@@ -221,8 +222,6 @@ function PilotMainHud( cockpit, player )
 	cockpit.s.coreFXHandle <- null
 
 	local scoreGroup = HudElementGroup( "scoreboardProgress" )
-	if ( GameRules.GetGameMode() == "cp" )
-		OnHardpointCockpitCreated( cockpit, panel, scoreGroup )
 
 	MainHud_InitScoreBars( mainVGUI, player, scoreGroup )
 
@@ -400,8 +399,6 @@ function TitanMainHud( cockpit, player )
 	MainHud_InitTargetHealthBars( cockpit, player )
 
 	local scoreGroup = HudElementGroup( "scoreboardProgress" )
-	if ( GameRules.GetGameMode() == "cp" )
-		OnHardpointCockpitCreated( cockpit, panel, scoreGroup )
 
 	MainHud_InitScoreBars( mainVGUI, player, scoreGroup )
 
@@ -785,7 +782,7 @@ function UpdateDashBarColor( player )
 	local alpha = dashBar.GetBaseAlpha()
 	local alpha_FG = dashBarFG.GetBaseAlpha()
 
-	if ( PlayerHasPassive( player, PAS_FUSION_CORE ) )
+	if ( PlayerHasPassive( player, PAS_FUSION_CORE ) && GetConVarBool( "delta_hud_misc_changes" ) )
 	{
 		col = [ SHIELD_BOOST_R, SHIELD_BOOST_G, SHIELD_BOOST_B ]
 		col_FG = [ SHIELD_BOOST_R, SHIELD_BOOST_G, SHIELD_BOOST_B ]
@@ -794,7 +791,6 @@ function UpdateDashBarColor( player )
 	dashBar.ColorOverTime( col[0], col[1], col[2], alpha, 0.5, INTERPOLATOR_DEACCEL )
 	dashBarFG.ColorOverTime( col_FG[0], col_FG[1], col_FG[2], alpha_FG, 0.5, INTERPOLATOR_DEACCEL )
 }
-Globalize( UpdateDashBarColor )
 
 // TMP.. there are more efficient ways to do this like HudAnimations.txt... but they take too long to setup right now
 function TitanShieldBarPulseThink( cockpit, player )
@@ -985,7 +981,7 @@ function DidUpdateRodeoRideNameAndIcon( cockpit, player )
 	cockpit.s.mainVGUI.s.rodeoAlertIcon.Show()
 	cockpit.s.mainVGUI.s.rodeoAlertLabel.Show()
 
-	if ( titan.GetTeam() == player.GetTeam() )
+	if ( ShouldPreventFriendlyFire( titan, player ) )
 	{
 		cockpit.s.mainVGUI.s.rodeoAlertIcon.SetImage( "HUD/riding_icon_friendly" )
 		cockpit.s.mainVGUI.s.rodeoAlertLabel.SetText( "#HUD_RODEO_RIDER_FRIENDLY", name )
@@ -1227,7 +1223,7 @@ function TitanBuildBarThink( cockpit, player )
 		}
 		else
 		{
-			totalTime = GetCurrentPlaylistVarInt( "titan_core_build_time", TITAN_CORE_BUILD_TIME )
+			totalTime = GetTitanCoreBuildTime()
 			remainingTime = soul.GetNextCoreChargeAvailable() - Time()
 
 			buildingIcon = GetCoreBuildingIcon( player )
@@ -2374,15 +2370,9 @@ function MainHud_InitScoreBars( vgui, player, scoreGroup )
 	local enemyTeam = friendlyTeam == TEAM_IMC ? TEAM_MILITIA : TEAM_IMC
 
 	if ( IsRoundBased() )
-	{
-		level.scoreLimit[TEAM_IMC] <- IsMultiplayer() ? GetRoundScoreLimit_FromPlaylist() : 0
-		level.scoreLimit[TEAM_MILITIA] <- IsMultiplayer() ? GetRoundScoreLimit_FromPlaylist() : 0
-	}
+		SetScoreLimitForAllTeams( IsMultiplayer() ? GetRoundScoreLimit_FromPlaylist() : 0 )
 	else
-	{
-		level.scoreLimit[TEAM_IMC] <- IsMultiplayer() ? GetScoreLimit_FromPlaylist() : 0
-		level.scoreLimit[TEAM_MILITIA] <- IsMultiplayer() ? GetScoreLimit_FromPlaylist() : 0
-	}
+		SetScoreLimitForAllTeams( IsMultiplayer() ? GetScoreLimit_FromPlaylist() : 0 )
 
 	scoreboardProgressBars.ScoresFriendly 		<- scoreGroup.CreateElement( "ScoresFriendly", panel )
 	scoreboardProgressBars.ScoresFriendly.SetBarProgressSourceEntity( player )
@@ -2405,7 +2395,8 @@ function MainHud_InitScoreBars( vgui, player, scoreGroup )
 	scoreboardProgressBars.GameInfo_Label 	<- scoreGroup.CreateElement( "GameInfoLabel", panel )
 	scoreboardProgressBars.GameInfo_Icon 	<- scoreGroup.CreateElement( "GameInfoTeamIcon", panel )
 
-	if ( friendlyTeam == TEAM_IMC )
+	// In the multi team modes a player sees his own team as the IMC, see cl_gamemode_multi_team.nut
+	if ( friendlyTeam == TEAM_IMC || IsMultiTeamMode() )
 		scoreboardProgressBars.GameInfo_Icon.SetImage( TEAM_ICON_IMC )
 	else
 		scoreboardProgressBars.GameInfo_Icon.SetImage( TEAM_ICON_MILITIA )
@@ -2431,6 +2422,7 @@ function MainHud_InitScoreBars( vgui, player, scoreGroup )
 			break
 
 		case ATTRITION:
+		case FIRETEAM:
 			scoreboardProgressBars.ScorePopupLabel 		<- scoreGroup.CreateElement( "ScorePopupLabel", panel )
 			thread AttritionThink( vgui )
 			break
@@ -2688,7 +2680,7 @@ function UpdateScoreboardTeamProperties( vgui, player )
 	scoreboardProgressBars.Enemy_Team.SetAutoText( "", HATT_ENEMY_TEAM_NAME, 0 )
 
 	// Update Team Icon
-	if ( friendlyTeam == TEAM_IMC )
+	if ( friendlyTeam == TEAM_IMC || IsMultiTeamMode() )
 		scoreboardProgressBars.GameInfo_Icon.SetImage( TEAM_ICON_IMC )
 	else
 		scoreboardProgressBars.GameInfo_Icon.SetImage( TEAM_ICON_MILITIA )
@@ -2803,7 +2795,7 @@ function ClientCodeCallback_OnSelectedWeaponChanged( selectedWeapon )
 			DisplayChargeAmmoBar( selectedWeapon, player, GetArcCannonChargeFraction( selectedWeapon ), 0, cockpit )
 			break
 		case "mp_weapon_defender":
-		case "mp_weapon_mega4": //display charge cannon gauge by kwanyongjung 161026
+		case "mp_titanweapon_charge_cannon": //display charge cannon gauge by kwanyongjung 161026
 			DisplayChargeAmmoBar( selectedWeapon, player, 1, 0, cockpit )
 			break
 
@@ -2818,7 +2810,7 @@ function ClientCodeCallback_OnSelectedWeaponChanged( selectedWeapon )
 				HideChargeAmmoBar( selectedWeapon, player )
 			break
 
-		case "mp_weapon_mega3":
+		case "mp_titanweapon_minigun":
 			DisplayChargeAmmoBar( selectedWeapon, player, 1, 0, cockpit )
 //			HideWeaponAmmoUI( cockpit )
 			break
@@ -3081,8 +3073,10 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 	local teamResultTable = CountPlayerStatusTypes( teamPlayers )
 
 	local index
+	// the HUD has a fixed number of status elements (8): with more players on the team the surplus is not shown
+	local maxElems = min( teamStatusElem.len(), burnCardStatusElem.len() )
 	local lowerBound = 0
-	local upperBound =  teamResultTable.titanWithBurnCard
+	local upperBound = min( teamResultTable.titanWithBurnCard, maxElems )
 
 	/*for( index = lowerBound; index < upperBound; ++index  )
 	{
@@ -3098,7 +3092,7 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 	}
 
 	lowerBound = upperBound
-	upperBound += teamResultTable.titan
+	upperBound = min( upperBound + teamResultTable.titan, maxElems )
 
 	for( index = lowerBound; index < upperBound; ++index  )
 	{
@@ -3108,7 +3102,7 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 	}
 
 	lowerBound = upperBound
-	upperBound += teamResultTable.pilotWithBurnCard
+	upperBound = min( upperBound + teamResultTable.pilotWithBurnCard, maxElems )
 
 	for( index = lowerBound; index < upperBound; ++index  )
 	{
@@ -3118,7 +3112,7 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 	}
 
 	lowerBound = upperBound
-	upperBound += teamResultTable.pilot
+	upperBound = min( upperBound + teamResultTable.pilot, maxElems )
 
 	for( index = lowerBound; index < upperBound; ++index  )
 	{
@@ -3128,7 +3122,7 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 	}
 
 	lowerBound = upperBound
-	upperBound += teamResultTable.dead
+	upperBound = min( upperBound + teamResultTable.dead, maxElems )
 
 	for( index = lowerBound; index < upperBound; ++index  )
 	{
@@ -3137,7 +3131,7 @@ function UpdatePlayerStatusForTeam( team, teamStatusElem, burnCardStatusElem, ti
 		burnCardStatusElem[ index ].Hide()
 	}
 
-	for( index = upperBound; index < 8; ++index  ) //Assume we'll never have more than 8 players!
+	for( index = upperBound; index < maxElems; ++index  )
 	{
 		teamStatusElem[ index ].Hide()
 		burnCardStatusElem[ index ].Hide()
@@ -3229,6 +3223,34 @@ function ScoreBarsTitanCountThink( vgui, player, friendlyTitanCountElem, friendl
 			friendlyTeam = player.GetTeam()
 			enemyTeam = friendlyTeam == TEAM_IMC ? TEAM_MILITIA : TEAM_IMC
 		}
+		if ( IsFFABased() )
+		{
+			local friendlyTitans = []
+			local enemyTitans = []
+			foreach ( titan in GetPlayerTitansOnTeam( friendlyTeam ) )
+			{
+				if ( ShouldPreventFriendlyFire( titan, player ) )
+					friendlyTitans.append( titan )
+				else
+					enemyTitans.append( titan )
+			}
+
+			local readyPlayers = GetPlayerTitansReadyOnTeam( friendlyTeam )
+			local friendlyTitanCount = friendlyTitans.len()
+			local friendlyBurnTitanCount = GetBurnTitanCount( friendlyTitans )
+			local friendlyTitanReadyCount = ArrayContains( readyPlayers, player ) ? 1 : 0
+			local enemyTitanCount = enemyTitans.len()
+			local enemyBurnTitanCount = GetBurnTitanCount( enemyTitans )
+			local opponentSlots = max( 1, GetPlayerArray().len() - 1 ).tofloat()
+
+			friendlyTitanCountElem.SetBarProgress( friendlyTitanCount.tofloat() )
+			friendlyTitanCountBurnElem.SetBarProgress( friendlyBurnTitanCount.tofloat() )
+			friendlyTitanReadyCountElem.SetBarProgress( ( friendlyTitanCount + friendlyTitanReadyCount ).tofloat() )
+			enemyTitanCountElem.SetBarProgress( enemyTitanCount.tofloat() / opponentSlots )
+			enemyTitanCountBurnElem.SetBarProgress( enemyBurnTitanCount.tofloat() / opponentSlots )
+			continue
+		}
+
 
 		local friendlyTitans = GetPlayerTitansOnTeam( friendlyTeam )
 		local friendlyTitanCount = friendlyTitans.len()
@@ -3239,7 +3261,25 @@ function ScoreBarsTitanCountThink( vgui, player, friendlyTitanCountElem, friendl
 		friendlyTitanCountBurnElem.SetBarProgress( friendlyBurnTitanCount / 8.0 )
 		friendlyTitanReadyCountElem.SetBarProgress( (friendlyTitanCount + friendlyTitanReadyCount) / 8.0 )
 
-		local enemyTitans = GetPlayerTitansOnTeam( enemyTeam )
+		local enemyTitans
+		if ( IsMultiTeamMode() )
+		{
+			// every other team is an enemy, and the bar has room for eight Titans
+			enemyTitans = []
+			foreach ( team in GetMultiTeams() )
+			{
+				if ( team != friendlyTeam )
+					enemyTitans.extend( GetPlayerTitansOnTeam( team ) )
+			}
+
+			if ( enemyTitans.len() > 8 )
+				enemyTitans.resize( 8 )
+		}
+		else
+		{
+			enemyTitans = GetPlayerTitansOnTeam( enemyTeam )
+		}
+
 		local enemyTitanCount = enemyTitans.len()
 		local enemyBurnTitanCount = GetBurnTitanCount( enemyTitans )
 
@@ -3274,15 +3314,9 @@ function RoundScoreThink( vgui, player )
 	local scoreLimit = GetScoreLimit_FromPlaylist()
 
 	if ( isRoundBased )
-	{
-		level.scoreLimit[TEAM_IMC] <- isMultiplayer ? roundScoreLimit : 0
-		level.scoreLimit[TEAM_MILITIA] <- isMultiplayer ? roundScoreLimit : 0
-	}
+		SetScoreLimitForAllTeams( isMultiplayer ? roundScoreLimit : 0 )
 	else
-	{
-		level.scoreLimit[TEAM_IMC] <- isMultiplayer ? scoreLimit : 0
-		level.scoreLimit[TEAM_MILITIA] <- isMultiplayer ? scoreLimit : 0
-	}
+		SetScoreLimitForAllTeams( isMultiplayer ? scoreLimit : 0 )
 
 	local scoreboardProgressBars = vgui.s.scoreboardProgressBars
 
@@ -3338,8 +3372,8 @@ function ShouldMainHudBeVisible( player )
 	if ( ceFlags & CE_FLAG_EOG_STAT_DISPLAY )
 		return false
 
-	//if ( ceFlags & CE_FLAG_PERMANENT_HIDEHUD )
-		//return false
+	if ( ceFlags & CE_FLAG_PERMANENT_HIDEHUD )
+		return false
 
 	local gameState = GetGameState()
 
@@ -3755,11 +3789,16 @@ else
 		
 		if ( lvl != player.cv.lastLevel )
 		{
-			cockpit.s.xpBar.pastFill.Hide()
+			if ( "xpBar" in cockpit.s )
+				cockpit.s.xpBar.pastFill.Hide()
 			if ( lvl == MAX_LEVEL || IsNonDeltaPrivateMatch() ) //!PlayerProgressionAllowed( player )
-				cockpit.s.xpBarGroup.Hide()
+			{
+				if ( "xpBarGroup" in cockpit.s )
+					cockpit.s.xpBarGroup.Hide()
+			}
 
-			cockpit.s.xpBar.fill.SetBarProgressRemap( GetLevelProgressStart( player ), GetLevelProgressEnd( player ), 0, 1 )
+			if ( "xpBar" in cockpit.s && IsValid( cockpit.s.xpBar.fill ) )
+				cockpit.s.xpBar.fill.SetBarProgressRemap( GetLevelProgressStart( player ), GetLevelProgressEnd( player ), 0, 1 )
 
 			if ( GetConVarBool( "delta_hud_show_levelup" ) )
 			{
@@ -3780,7 +3819,8 @@ else
 			player.cv.lastLevel = lvl
 		}
 
-		cockpit.s.xpBar.fill.SetBarProgress( GetXP( player ) )
+		if ( "xpBar" in cockpit.s && IsValid( cockpit.s.xpBar.fill ) )
+			cockpit.s.xpBar.fill.SetBarProgress( GetXP( player ) )
 	}
 }
 
@@ -3843,6 +3883,8 @@ function ServerCallback_GameModeAnnouncement()
 
 		if ( GameMode_IsDefined( gameMode ) )
 		{
+			announcement.SetSubText( GameMode_GetMatchStartDesc( gameMode ) )
+
 			if ( GameMode_GetAttackDesc( gameMode ) != "" && team == level.nv.attackingTeam )
 				announcement.SetSubText( GameMode_GetAttackDesc( gameMode ) )
 
@@ -3995,7 +4037,12 @@ function UpdateSubText2ForRiffs( announcement )
 		}
 	}
 
-	if ( level.nv.allowNPCs != eAllowNPCs.Default )
+	if ( ModeAnnouncesFreeForAll() )
+	{
+		// These modes say what they are where a free for all with no minions says that there are none
+		riffTexts.append( "#GAMEMODE_FFA" )
+	}
+	else if ( level.nv.allowNPCs != eAllowNPCs.Default )
 	{
 		switch ( level.nv.allowNPCs )
 		{
@@ -4058,6 +4105,22 @@ function UpdateSubText2ForRiffs( announcement )
 	}
 
 	return riffTexts.len()
+}
+
+// Burn Card Escalation, Gun Game, Titan Free For All and Turbo Titan Free For All. The mode names are used rather than their constants
+// so that this also works in a build that does not have all of the modes.
+function ModeAnnouncesFreeForAll()
+{
+	switch ( GAMETYPE )
+	{
+		case "bce":
+		case "gg":
+		case "tffa":
+		case "tffa_turbo":
+			return true
+	}
+
+	return false
 }
 
 function ClientCodeCallback_ControllerModeChanged( controllerModeEnabled )
@@ -4222,6 +4285,35 @@ function ClientHudInit( player )
 		callbackInfo.func.acall( [callbackInfo.scope, mainVGUI, player] )
 
 	UpdateClientHudVisibility( player )
+}
+
+// The server turned the Rank Chip on for the local player (mp/_ranked.nut). A HUD made before that has no ranked
+// panel yet; one made after it has it already.
+function ServerCallback_RankedPlayEnabled()
+{
+	local player = GetLocalClientPlayer()
+	if ( !IsValid( player ) || !PlayerPlayingRanked( player ) || player.cv == null || !( "clientHud" in player.cv ) )
+		return
+
+	local mainVGUI = player.cv.clientHud.s.mainVGUI
+	if ( ( "scoreboardProgressBars" in mainVGUI.s ) && !( "name" in mainVGUI.s.scoreboardProgressBars ) )
+	{
+		local rankedHud = HudElement( "RankedHud", player.cv.clientHud )
+		InitRankedPanel( mainVGUI.s.scoreboardProgressBars, HudElementGroup( "scoreboardProgress" ), rankedHud )
+		UpdateClientHudVisibility( player )
+	}
+
+	local cockpit = player.GetCockpit()
+	if ( !IsValid( cockpit ) || IsWatchingKillReplay() )
+		return
+
+	local cockpitVGUI = cockpit.GetMainVGUI()
+	if ( !cockpitVGUI || !( "scoreboardProgressBars" in cockpitVGUI.s ) || ( "name" in cockpitVGUI.s.scoreboardProgressBars ) )
+		return
+
+	local scoreGroup = HudElementGroup( "scoreboardProgress" )
+	local rankedPanel = scoreGroup.CreateElement( "RankedHud", cockpitVGUI.s.panel )
+	InitRankedPanel( cockpitVGUI.s.scoreboardProgressBars, scoreGroup, rankedPanel, cockpit )
 }
 
 function CinematicEventFlagChanged( player )

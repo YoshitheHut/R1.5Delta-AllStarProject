@@ -84,7 +84,6 @@ function main()
 	AddAnimAlias( "stryder", "pt_rodeo_move_back_lower_entrance",	"pt_rodeo_move_stryder_back_lower_entrance" )
 	AddAnimAlias( "stryder", "pt_rodeo_move_left_entrance",		"pt_rodeo_move_stryder_left_entrance" )
 
-	/*
     AddAnimAlias( "destroyer", "ptpov_rodeo_move_back_idle",               "ptpov_rodeo_move_destroyer_back_idle" )
     AddAnimAlias( "destroyer", "ptpov_rodeo_move_back_entrance",          "ptpov_rodeo_move_destroyer_back_entrance" )
     AddAnimAlias( "destroyer", "ptpov_rodeo_move_right_entrance",         "ptpov_rodeo_move_destroyer_right_entrance" )
@@ -118,7 +117,6 @@ function main()
     AddAnimAlias( "destroyer", "ptpov_rodeo_panel_aim_idle",              "ptpov_destroyer_rodeo_panel_aim_idle" )
     AddAnimAlias( "destroyer", "ptpov_rodeo_panel_aim_idle_move",         "ptpov_destroyer_rodeo_panel_aim_idle_move" )
     AddAnimAlias( "destroyer", "ptpov_rodeo_player_side_lean_enemy",      "ptpov_Rodeo_destroyer_player_side_lean" )
-	*/
 
 	AddAnimAlias( "special_ogre", "ptpov_rodeo_move_back_idle",				"ptpov_rodeo_move_stryder_back_idle" )
 	AddAnimAlias( "special_ogre", "ptpov_rodeo_move_back_entrance",			"ptpov_rodeo_move_ogre_back_entrance" )
@@ -171,7 +169,6 @@ function main()
 	AddAnimAlias( "special_stryder", "pt_rodeo_move_back_lower_entrance",	"pt_rodeo_move_stryder_back_lower_entrance" )
 	AddAnimAlias( "special_stryder", "pt_rodeo_move_left_entrance",		"pt_rodeo_move_stryder_left_entrance" )
 	
-	
         // Hatch rip anims:
 
 	AddAnimAlias( "atlas", "pt_rodeo_panel_fire", 						"pt_rodeo_panel_fire" )
@@ -197,6 +194,7 @@ function main()
 	AddAnimAlias( "ogre", "at_Rodeo_Panel_Damage_State_2_Idle", 		"hatch_Rodeo_Panel_Damage_State_2_Idle" )
 	AddAnimAlias( "ogre", "at_Rodeo_Panel_Damage_State_3_Idle", 		"hatch_Rodeo_Panel_Damage_State_3_Idle" )
 	AddAnimAlias( "ogre", "at_Rodeo_Panel_Damage_State_4_Idle", 		"hatch_Rodeo_Panel_Damage_State_final_Idle" )
+
 	AddAnimAlias( "ogre", "pt_rodeo_panel_fire", 						"pt_rodeo_ogre_panel_fire" )
 	AddAnimAlias( "ogre", "pt_rodeo_panel_opening", 					"pt_rodeo_ogre_panel_opening" )
 	AddAnimAlias( "ogre", "pt_rodeo_panel_aim_idle", 					"pt_rodeo_ogre_panel_aim_idle_move" )
@@ -221,7 +219,6 @@ function main()
 	AddAnimAlias( "stryder", "ptpov_rodeo_panel_aim_idle", 				"ptpov_stryder_rodeo_panel_aim_idle" )
 	AddAnimAlias( "stryder", "ptpov_rodeo_panel_aim_idle_move", 			"ptpov_stryder_rodeo_panel_aim_idle_move" )
 	AddAnimAlias( "stryder", "ptpov_rodeo_player_side_lean_enemy", 		"ptpov_Rodeo_stryder_player_side_lean" )
-
 
 	AddAnimAlias( "special_atlas", "pt_rodeo_panel_fire", 						"pt_rodeo_panel_fire" )
 	AddAnimAlias( "special_atlas", "at_rodeo_panel_opening", 					"hatch_rodeo_panel_opening" )
@@ -272,9 +269,6 @@ function main()
 	AddAnimAlias( "special_stryder", "ptpov_rodeo_panel_aim_idle_move", 			"ptpov_stryder_rodeo_panel_aim_idle_move" )
 	AddAnimAlias( "special_stryder", "ptpov_rodeo_player_side_lean_enemy", 		"ptpov_Rodeo_stryder_player_side_lean" )
 	
-	//IncludeFile( "Yoshi's_TitanCreator" )
-	//setUp( 1 )
-
 	if ( IsServer() )
 	{
 		AddSoulDeathFunc( SoulRodeoEnds )
@@ -323,6 +317,22 @@ function main()
 	}
 }
 
+function AllowTeamRodeo( titan, trueorfalse )
+{
+	titan.s.npc_AllowTeamRodeo = trueorfalse
+}
+Globalize( AllowTeamRodeo )
+
+function IsAllowedTeamRodeo( titan )
+{
+	// Only bad thing about this is that it makes the rodeo popup not show up
+	// But at least it works i guess?
+	if ( IsClient() )
+		return false
+
+	return titan.s.npc_AllowTeamRodeo
+}
+
 function CodeCallback_OnRodeoAttach( player, titan )
 {
 	local package = GetRodeoPackage( player, titan )
@@ -355,7 +365,7 @@ function CodeCallback_IsValidRodeoTarget( player, titan )
 
 	if ( holdToRodeoState != HOLD_RODEO_DISABLED )
 	{
-		if ( holdToRodeoState != HOLD_RODEO_FRIENDLY || titan.GetTeam() == player.GetTeam() )
+		if ( holdToRodeoState != HOLD_RODEO_FRIENDLY || ShouldPreventFriendlyFire( titan, player ) )
 		{
 			if ( IsClient() )
 			{
@@ -365,12 +375,7 @@ function CodeCallback_IsValidRodeoTarget( player, titan )
 
 			if ( IsServer() )
 			{
-				// This doesnt work properly so disabling it for now
-
-				//if ( IsValidTitanRodeoTarget( player, titan ) )
-				//	HoldToRodeoUpdate( player, titan )
-
-				if ( !ButtonPressed( player, "use" ) && !ButtonPressed( player, "useandreload" ) )
+				if ( !player.UseButtonPressed() )
 					return false
 			}
 		}
@@ -406,7 +411,7 @@ function IsValidTitanRodeoTarget( player, titan )
 			return false
 		if ( !IsValid( soul.GetBossPlayer() ) )
 		{
-			if ( player.GetTeam() == titan.GetTeam() )
+			if ( ShouldPreventFriendlyFire( player, titan ) && !IsAllowedTeamRodeo( titan ) )
 				return false
 		}
 	}
@@ -440,6 +445,7 @@ function FindPlayerJumponSpot( player, titan )
 
 	return true
 }
+Globalize( FindPlayerJumponSpot )
 
 function CreateRodeoPackageForJumpingOn( player, titan )
 {
@@ -1210,7 +1216,7 @@ function GetFriendlyRodeoPlayer( titan )
 	if ( !IsValid( rodeoPlayer ) )
 		return null
 
-	if ( rodeoPlayer.GetTeam() != titan.GetTeam() )
+	if ( !ShouldPreventFriendlyFire( rodeoPlayer, titan ) )
 		return null
 
 	return rodeoPlayer
@@ -1223,7 +1229,7 @@ function GetEnemyRodeoPlayer( titan )
 	if ( !IsValid( rodeoPlayer ) )
 		return null
 
-	if ( rodeoPlayer.GetTeam() == titan.GetTeam() )
+	if ( ShouldPreventFriendlyFire( rodeoPlayer, titan ) )
 		return null
 
 	return rodeoPlayer
@@ -1275,8 +1281,6 @@ function DebugRodeoTimes()
 
 		foreach ( setting in settings )
 		{
-			//if ( setting == "special_atlas" || setting == "special_ogre" || setting == "special_stryder" )
-				//setting = "stryder"
 			foreach ( alias in rodeoAnims )
 			{
 				local animation = GetAnimFromAlias( setting, alias )
@@ -1346,12 +1350,13 @@ function SpectreFallingOntoTitan( spectre, titan )
 
 	return true
 }
+Globalize( SpectreFallingOntoTitan )
 
 function HoldToRodeoEnabled( player )
 {
 	if ( IsServer() )
 	{
-		return player.s.holdToRodeoState > 0
+		return HoldToRodeoState( player ) > HOLD_RODEO_DISABLED
 	}
 	else if ( IsClient() )
 	{
@@ -1366,6 +1371,9 @@ function HoldToRodeoState( player )
 {
 	if ( IsServer() )
 	{
+		if ( !( "holdToRodeoState" in player.s ) )
+			player.s.holdToRodeoState <- HOLD_RODEO_DISABLED
+
 		return player.s.holdToRodeoState
 	}
 	else if ( IsClient() )
@@ -1379,19 +1387,9 @@ Globalize( HoldToRodeoState )
 
 if ( IsServer() )
 {
-	function HoldToRodeoUpdate( player, titan )
-	{
-		if ( !( "SetUsePrompts" in titan.s ) )
-		{
-			titan.SetUsePrompts( "#HINT_RODEO", "#HINT_RODEO" )
-			titan.s.SetUsePrompts <- true
-		}
-	}
-
 	function Rodeo_OnClientConnected( player )
 	{
-		if ( !( "holdToRodeoState" in player.s ) )
-			player.s.holdToRodeoState <- 0
+		HoldToRodeoState( player )
 	}
 
 	function ClientCommand_HoldToRodeo( player, args )

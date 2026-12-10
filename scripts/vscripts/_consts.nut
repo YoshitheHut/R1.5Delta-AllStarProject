@@ -1,19 +1,12 @@
-const PERSISTENCE_INIT_VERSION = 22
+const PERSISTENCE_INIT_VERSION = 23
 
 const RANDOMIZE_BOT_LOADOUT	= 1
 
 const BASE_TITAN_COUNT = 4 //Adds 3 for titans and 1 to make a valid array placement
 ::MasterModdedTitans <- []
-//::Titans_Enum_Placement <- 3
+::Titans_Enum_Placement <- 3
 ::ExpectedCustomScripts <- []
-/*
-::titanSetFile <- {
-	NULL = 0
-	titan_atlas = 1
-	titan_ogre = 2
-	titan_stryder = 3
-}
-*/
+
 const TESTCONST = 99
 const TEAM_ANY = -1
 const TEAM_INVALID = -1
@@ -22,8 +15,43 @@ const TEAM_SPECTATOR = 1 //used for clients who connect as spectators through pr
 const TEAM_IMC = 2
 const TEAM_MILITIA = 3
 const TEAM_BOTH = 4
-const TEAM_COUNT = 5
-const TEAM_EXPLODING = 6 //used on explosions to indicate hit everything
+const TEAM_SPECTRE = 5 // Survival: the AI Spectres and the players who ran out of lives
+// Survival: the survivor teams, one per team of survivors ( playlist var survival_team_size, see mp/_gamemode_survival ).
+// The R1Delta server.dll has 32 teams, 0 to 31: its team names go up to #TEAM_SURVIVAL25, and a native that takes a team
+// number fails on one past the last. Fireteam and Wingman FFA use TEAM_SURVIVAL0 to TEAM_SURVIVAL7 only.
+// The minimap natives that take a team (Minimap_AlwaysShow, Minimap_Hide, Minimap_DisplayDefault, Minimap_CreatePingForTeam)
+// only know teams 0 to 13 and give a script error for a higher team: never call them with a survivor team past
+// TEAM_SURVIVAL7. Team bitmasks ( 1 << team ) use all 32 bits of the VM's integers, so TEAM_SURVIVAL25's bit is the sign bit:
+// test a bit with ( mask & ( 1 << team ) ) != 0, never with > 0.
+const TEAM_SURVIVAL0 = 6
+const TEAM_SURVIVAL1 = 7
+const TEAM_SURVIVAL2 = 8
+const TEAM_SURVIVAL3 = 9
+const TEAM_SURVIVAL4 = 10
+const TEAM_SURVIVAL5 = 11
+const TEAM_SURVIVAL6 = 12
+const TEAM_SURVIVAL7 = 13
+const TEAM_SURVIVAL8 = 14
+const TEAM_SURVIVAL9 = 15
+const TEAM_SURVIVAL10 = 16
+const TEAM_SURVIVAL11 = 17
+const TEAM_SURVIVAL12 = 18
+const TEAM_SURVIVAL13 = 19
+const TEAM_SURVIVAL14 = 20
+const TEAM_SURVIVAL15 = 21
+const TEAM_SURVIVAL16 = 22
+const TEAM_SURVIVAL17 = 23
+const TEAM_SURVIVAL18 = 24
+const TEAM_SURVIVAL19 = 25
+const TEAM_SURVIVAL20 = 26
+const TEAM_SURVIVAL21 = 27
+const TEAM_SURVIVAL22 = 28
+const TEAM_SURVIVAL23 = 29
+const TEAM_SURVIVAL24 = 30
+const TEAM_SURVIVAL25 = 31
+const TEAM_SURVIVAL_LAST = 31
+const TEAM_COUNT = 32
+const TEAM_EXPLODING = 23 //used on explosions to indicate hit everything. (Survival's TEAM_SURVIVAL17 is team 23 too: only the Coop nuke Titan and the suicide Spectres use this, and neither is in Survival.)
 
 const CAMPAIGN_LEVEL_COUNT = 9
 const MATCHES_BEFORE_NEW_OPPONENTS = 3
@@ -50,6 +78,7 @@ const OUT_OF_BOUNDS_DECAY_DELAY = 1
 
 const TEAM_DEATHMATCH = "tdm"
 const PILOT_SKIRMISH = "ps"
+const LIVE_FIRE = "lf"
 const CAPTURE_POINT = "cp"
 const ELIMINATION = "elim"
 const ATDM = "atdm"
@@ -78,6 +107,17 @@ const TITAN_BRAWL = "ttdm"
 const TITAN_BRAWL_AUTO = "ttdm_auto"
 const TITAN_MFD = "tmfd"
 const TITAN_MFD_PRO = "tmfdp"
+const GUN_GAME = "gg"
+const BURN_CARD_ESCALATION = "bce"
+const TITAN_FFA = "tffa"
+const TURBO_TITAN_BRAWL = "ttdm_turbo"
+const TURBO_TITAN_FFA = "tffa_turbo"
+const SURVIVAL = "survival"		// also the playlist of teams of two
+const SURVIVAL_TRIOS = "survival_trios"	// the playlist of Survival in teams of three. Its game mode is SURVIVAL, see GetGameModeOfPrivateMatchMode
+const FIRETEAM = "fireteam"		// four teams of three (TEAM_SURVIVAL0 to TEAM_SURVIVAL3) play Attrition against each other and a neutral AI force (TEAM_SPECTRE)
+const WINGMAN_FFA = "wffa"		// Free For All in teams of two (TEAM_SURVIVAL0 to TEAM_SURVIVAL7)
+
+const SURVIVAL_ITEM_ENABLE_DELAY = 12 // Survival: seconds an item crate stays hidden after it is created
 
 const MAX_TRACKED_CHALLENGES = 3
 
@@ -167,6 +207,8 @@ enum eSubClass
 
 	bubbleShieldGrunt
 	bubbleShieldSpectre
+
+	atdmFreeTitan // AI Titan that belongs to no player (ATDM, Survival)
 
 	LAST_INDEX //always the last one!
 }
@@ -286,9 +328,6 @@ const REDEYE_MODEL = "models/vehicle/redeye/redeye2.mdl"
 const ATLAS_MODEL = "models/titans/atlas/atlas_titan.mdl"
 const OGRE_MODEL = "models/titans/ogre/ogre_titan.mdl"
 const STRYDER_MODEL = "models/titans/stryder/stryder_titan.mdl"
-//const DESTROYER_MODEL = "models/titans/stryder/stryder_titan.mdl"
-
-
 const IMC_SPECTRE_MODEL = "models/Robots/spectre/imc_spectre.mdl"
 const MILITIA_SPECTRE_MODEL = "models/Robots/spectre/mcor_spectre_assault.mdl"
 const NEUTRAL_SPECTRE_MODEL = "models/Robots/spectre/spectre_corporate.mdl"
@@ -1089,10 +1128,9 @@ enum eRankedContributionType
 const RANKED_TIER_COUNT 	= 5
 const RANKED_DIVISION_COUNT = 5
 
-const RANKED_DECAY_GEMS_LOST_PER_DAY = 1
 const RANKED_INVALID_SEASON = -12345
-const RANKED_SEASON_OFFSET = 539	// THIS NEEDS TO BE UPDATED AS SOON AS WE KNOW WHEN RANKED PLAY WILL SHIP SO THE FIRST PUBLIC SEASON IS SEASON 1, NOT > 1
-const RANKED_SEASONS_PER_MONTH = 1
+const RANKED_MONTHS_PER_SEASON = 3
+const RANKED_SEASON_OFFSET = 227	// Season 1 is January to March 2027; the quarter before it is the beta season (0)
 
 RANKED_SPLASH_COLORS_MAIN <- [ 139, 195, 98 ]
 RANKED_SPLASH_COLORS_GLOW <- [ 34, 90, 65, 255 ]
@@ -1120,6 +1158,12 @@ const TITAN_CORE_FIRST_BUILD_TIME = 200
 const TITAN_CORE_BUILD_TIME = 200
 const TITAN_CORE_CHARGE_TIME = 2.45
 const TITAN_CORE_TIC_RATE = 3.8
+
+// Turbo Titan modes (TURBO_TITAN_BRAWL, TURBO_TITAN_FFA): Core builds in half the time, shields regenerate twice as fast, and dashes
+// recharge 50% faster. Every player also gets the Turbo Engine burn card effect (see _gamemode_turbo_titan.nut).
+const TURBO_CORE_BUILD_TIME_SCALE = 0.5
+const TURBO_SHIELD_REGEN_TIME_SCALE = 0.5
+const TURBO_DASH_REGEN_RATE_SCALE = 1.5
 
 const SHIELD_BOOST_R = 255
 const SHIELD_BOOST_G = 225
@@ -1629,7 +1673,28 @@ enum ePrivateMatchMaps
 	mp_box,
 	mp_nest2,
 	mp_mia,
-	mp_npe
+	mp_npe,
+	// The 20 converted Titanfall 2 maps (DLC group 5). Only appended: the numbers are sent to clients as a UI var.
+	mp_black_water_canal,
+	mp_coliseum,
+	mp_coliseum_column,
+	mp_colony02,
+	mp_complex3,
+	mp_crashsite3,
+	mp_drydock,
+	mp_eden,
+	mp_forwardbase_kodai,
+	mp_glitch,
+	mp_grave,
+	mp_homestead,
+	mp_lf_deck,
+	mp_lf_meadow,
+	mp_lf_stacks,
+	mp_lf_township,
+	mp_lf_traffic,
+	mp_lf_uma,
+	mp_relic02,
+	mp_thaw
 }
 
 enum ePrivateMatchModes
@@ -1643,15 +1708,28 @@ enum ePrivateMatchModes
 	wlts,
 	tdm,
 	mfd,
-	//mfdp,
+	mfdp,
 	ps,
 	scv,
 	ttdm,
-	ttdm_auto,
-	tmfd
-	//tmfdp
+	tmfd,
+	tmfdp,
+	all,
+	all_mini,
+	ctt,
+	ffa,
+	gg,
+	bce,
+	tffa,
+	ttdm_turbo,
+	tffa_turbo,
+	lf,
+	survival,
+	fireteam,
+	wffa,
+	survival_trios	// the playlist SURVIVAL_TRIOS, game mode SURVIVAL (GetGameModeOfPrivateMatchMode)
 }
-//nobody plays pro anyways
+
 
 
 enum eEventNotifications
@@ -1711,6 +1789,9 @@ enum eEventNotifications
 	MarkedForDeathMarkedAutobalanced,
 	AutoBalanceCooldown,
 	UplinkLocatingNextPanel,
+	TeammateSwitchedTeams,
+	EnemySwitchedTeams,
+	YouSwitchedTeams,
 }
 
 enum ePrivateMatchStartState
@@ -1882,7 +1963,7 @@ const COOP_NEWENEMY_ANNOUNCE_CARD_ADD_DELAY 	= 0.4  // how long to wait between 
 const COOP_NEWENEMY_ANNOUNCE_CARD_REMOVE_DELAY 	= 0.1  // how long to wait between removing cards from the onscreen list
 
 // DEPRECATED this should be controlled with playlist variable
-const COOP_MAX_PLAYER_COUNT				= 20
+const COOP_MAX_PLAYER_COUNT				= 4
 const COOP_RESTARTS						= 2
 const COOP_RESTARTS_MP_RISE 			= 1
 
@@ -2153,8 +2234,20 @@ enum eChallengeCategory
 	REGEN_REQUIREMENTS,
 	DAILY,
 
+	ACHIEVEMENTS,		// Only used by the menu, opened from Personal Stats
+
+	ACHIEVEMENTS_BASE,
+	ACHIEVEMENTS_EXPEDITION,
+	ACHIEVEMENTS_FRONTIERS_EDGE,
+	ACHIEVEMENTS_IMC_RISING,
+	ACHIEVEMENTS_UPDATE_8,
+
 	CATEGORY_COUNT,
 }
+
+// Achievements share the challenge ID space of ServerCallback_UpdateClientChallengeProgress, above the challenge and daily
+// challenge IDs
+const ACHIEVEMENT_ID_OFFSET = 1000
 
 campaignMaps <- {}
 campaignMaps[ "mp_fracture" ] 		<- 0
@@ -2215,6 +2308,16 @@ pmSettingsMap["pm_score_limit"]["lts"] <- [
 	9,
 ]
 pmSettingsMap["pm_score_limit"]["wlts"] <- [
+	2,
+	3,
+	4,
+	5,
+	6,
+	7,
+	8,
+	9,
+]
+pmSettingsMap["pm_score_limit"]["lf"] <- [
 	2,
 	3,
 	4,
@@ -2304,6 +2407,16 @@ pmSettingsMap["pm_score_limit"]["ttdm"] <- [
 	75,
 	100,
 ]
+pmSettingsMap["pm_score_limit"]["ttdm_turbo"] <- [
+	10,
+	20,
+	30,
+	40,
+	50,
+	60,
+	75,
+	100,
+]
 pmSettingsMap["pm_score_limit"]["tmfd"] <- [
 	1,
 	3,
@@ -2325,6 +2438,79 @@ pmSettingsMap["pm_score_limit"]["tmfdp"] <- [
 	50,
 ]
 pmSettingsMap["pm_score_limit"]["campaign_carousel"] <- [0]
+pmSettingsMap["pm_score_limit"]["all"] <- [0]
+pmSettingsMap["pm_score_limit"]["all_mini"] <- [0]
+pmSettingsMap["pm_score_limit"]["ctt"] <- [
+	10,
+	15,
+	20,
+	25,
+	30,
+	40,
+	50,
+	75,
+]
+pmSettingsMap["pm_score_limit"]["ffa"] <- [
+	10,
+	20,
+	30,
+	40,
+	45,
+	50,
+	75,
+	100,
+]
+pmSettingsMap["pm_score_limit"]["tffa"] <- [
+	10,
+	15,
+	20,
+	25,
+	30,
+	40,
+	50,
+]
+pmSettingsMap["pm_score_limit"]["tffa_turbo"] <- [
+	10,
+	15,
+	20,
+	25,
+	30,
+	40,
+	50,
+]
+pmSettingsMap["pm_score_limit"]["gg"] <- [
+	10,
+	15,
+	20,
+]
+pmSettingsMap["pm_score_limit"]["bce"] <- [
+	10,
+	20,
+	30,
+	40,
+	50,
+	75,
+]
+pmSettingsMap["pm_score_limit"]["survival"] <- [0]
+pmSettingsMap["pm_score_limit"]["fireteam"] <- [
+	50,
+	100,
+	150,
+	200,
+	250,
+	300,
+	400,
+	500,
+]
+pmSettingsMap["pm_score_limit"]["wffa"] <- [
+	10,
+	20,
+	30,
+	40,
+	50,
+	75,
+	100,
+]
 
 pmSettingsMap["pm_pilot_health"] <- [
 	0,
@@ -2536,10 +2722,11 @@ enum eChargeCannonState
 	last_eChargeCannonState
 }
 
-const WEAPON_VALKYRIE_NAME = "mp_weapon_mega1"
-const WEAPON_TWINB_NAME = "mp_weapon_mega2"
-const WEAPON_THUNDERBOLT_NAME = "mp_weapon_mega3"
-const WEAPON_CHARGE_CANNON_NAME = "mp_weapon_mega4"
+const WEAPON_VALKYRIE_NAME = "mp_weapon_sr_valkyrie"
+const WEAPON_TWINB_NAME = "mp_weapon_twinb_shotgun"
+const WEAPON_THUNDERBOLT_NAME = "mp_titanweapon_minigun"
+const WEAPON_CHARGE_CANNON_NAME = "mp_titanweapon_charge_cannon"
+const WEAPON_THROWING_KNIFE_NAME = "mp_weapon_throwing_knife"
 
 enum eUIEvent
 {
@@ -2548,3 +2735,6 @@ enum eUIEvent
 	MENU_NAVIGATE_BACK,
 	MENU_INPUT_MODE_CHANGED
 }
+
+// Just for script stuff
+const R1D_SCRIPT_MAX_COOP_PLAYERS = 32

@@ -15,6 +15,9 @@ function main()
 	Globalize( SetPlayerPetTitan )
 	Globalize( AutoTitanChangedEnemy )
 	Globalize( PlayAutoTitanConversation )
+	Globalize( UpdateFFAAutoTitanRelationships )
+	Globalize( UpdateFFAOwnedNPCRelationships )
+	Globalize( FFAOwnedNPCRelationshipMonitor )
 
 	Globalize( CreateNPCTitanForPlayer )
 	Globalize( CreateNPCTitanFromSettings )
@@ -37,6 +40,159 @@ function main()
 	Minimap_PrecacheMaterial( "vgui/HUD/threathud_titan_friendlyself_guard" )
 }
 
+function ClearFFAOwnedNPCRelationshipEntities( relationships )
+{
+	foreach ( relationship in relationships )
+	{
+		if ( !IsValid_ThisFrame( relationship ) )
+			continue
+
+		relationship.Fire( "RevertToDefaultRelationship" )
+		relationship.Kill()
+	}
+
+	relationships.clear()
+}
+
+function ClearFFAOwnedNPCRelationships( npc )
+{
+	if ( !( "ffaAiRelationships" in npc.s ) )
+		return
+
+	ClearFFAOwnedNPCRelationshipEntities( npc.s.ffaAiRelationships )
+}
+
+function FFAOwnedNPCRelationshipLifetime( npc, relationships )
+{
+	npc.EndSignal( "OnDeath" )
+	npc.EndSignal( "OnDestroy" )
+
+	OnThreadEnd(
+		function() : ( relationships )
+		{
+			ClearFFAOwnedNPCRelationshipEntities( relationships )
+		}
+	)
+
+	WaitForever()
+}
+
+function AreFFAOwnedNPCRelationshipsCurrent( owners, players )
+{
+	if ( !( "ffaOwnedNpcOwners" in level ) || !( "ffaRelationshipPlayers" in level ) )
+		return false
+
+	if ( level.ffaOwnedNpcOwners.len() != owners.len() || level.ffaRelationshipPlayers.len() != players.len() )
+		return false
+
+	foreach ( npc, owner in owners )
+	{
+		if ( !( npc in level.ffaOwnedNpcOwners ) || level.ffaOwnedNpcOwners[ npc ] != owner )
+			return false
+	}
+
+	foreach ( player, present in players )
+	{
+		if ( !( player in level.ffaRelationshipPlayers ) )
+			return false
+	}
+
+	return true
+}
+
+function UpdateFFAOwnedNPCRelationships()
+{
+	if ( !IsFFABased() )
+		return
+
+	local players = {}
+	foreach ( player in GetPlayerArray() )
+	{
+		if ( IsValid( player ) && !player.IsDisconnected() )
+			players[ player ] <- true
+	}
+
+	local owners = {}
+	foreach ( npc in GetNPCArray() )
+	{
+		if ( !IsAlive( npc ) )
+			continue
+
+		local owner = GetEntityOwningPlayer( npc )
+		if ( !IsValid( owner ) || !owner.IsPlayer() || owner.IsDisconnected() )
+			continue
+
+		owners[ npc ] <- owner
+	}
+
+	if ( AreFFAOwnedNPCRelationshipsCurrent( owners, players ) )
+		return
+
+	if ( "ffaOwnedNpcOwners" in level )
+	{
+		foreach ( npc, owner in level.ffaOwnedNpcOwners )
+		{
+			if ( IsValid_ThisFrame( npc ) )
+				ClearFFAOwnedNPCRelationships( npc )
+		}
+	}
+
+	foreach ( npc, owner in owners )
+		ClearFFAOwnedNPCRelationships( npc )
+
+	if ( "ffaOwnedNpcOwners" in level )
+		level.ffaOwnedNpcOwners = owners
+	else
+		level.ffaOwnedNpcOwners <- owners
+
+	if ( "ffaRelationshipPlayers" in level )
+		level.ffaRelationshipPlayers = players
+	else
+		level.ffaRelationshipPlayers <- players
+
+	foreach ( npc, owner in owners )
+	{
+		if ( !( "ffaAiRelationships" in npc.s ) )
+		{
+			npc.s.ffaAiRelationships <- []
+			thread FFAOwnedNPCRelationshipLifetime( npc, npc.s.ffaAiRelationships )
+		}
+
+		foreach ( targetPlayer, present in players )
+		{
+			local disposition = targetPlayer == owner ? "D_LI" : "D_HT"
+			npc.s.ffaAiRelationships.append(
+				createAiRelationship( npc, targetPlayer, disposition, 0, 0 )
+			)
+		}
+
+		foreach ( targetNPC, targetOwner in owners )
+		{
+			if ( targetNPC == npc )
+				continue
+
+			local disposition = targetOwner == owner ? "D_LI" : "D_HT"
+			npc.s.ffaAiRelationships.append(
+				createAiRelationship( npc, targetNPC, disposition, 0, 0 )
+			)
+		}
+	}
+}
+
+function UpdateFFAAutoTitanRelationships()
+{
+	UpdateFFAOwnedNPCRelationships()
+}
+
+function FFAOwnedNPCRelationshipMonitor()
+{
+	while ( IsFFABased() )
+	{
+		UpdateFFAOwnedNPCRelationships()
+		wait 0.5
+	}
+}
+
 function AutoTitanDestroyedCheck( soul )
 {
 	local titan = soul.GetTitan()
@@ -57,6 +213,9 @@ function AutoTitanDestroyedCheck( soul )
 	if ( player.GetPetTitan() == titan )
 		player.SetPetTitan( null )
 
+	if ( IsFFABased() )
+		UpdateFFAAutoTitanRelationships()
+
 	if ( soul.IsEjecting() )
 		return
 
@@ -76,6 +235,7 @@ function AutoTitanDestroyedCheck( soul )
 function SetupNPC_TitanTitle( npcTitan, player )
 {
 	npcTitan.SetBossPlayer( player )
+
 
 	printt("player.GetPetTitanMode() : ", player.GetPetTitanMode())
 
@@ -358,6 +518,9 @@ function FreeAutoTitan( npcTitan )
 	npcTitan.ClearBossPlayer()
 	soul.ClearBossPlayer()
 
+	if ( IsFFABased() )
+		UpdateFFAAutoTitanRelationships()
+
 	npcTitan.SetTitle( "" )
 	npcTitan.SetShortTitle( "" )
 
@@ -419,6 +582,10 @@ function SetPlayerPetTitan( player, npcTitan )
 
 	player.SetPetTitan( npcTitan )
 	npcTitan.SetTeam( player.GetTeam() )
+
+	if ( IsFFABased() )
+		UpdateFFAAutoTitanRelationships()
+
 	//npcTitan.SetTitle( "#NPC_AUTO_TITAN" )
 }
 
@@ -508,8 +675,6 @@ function CreateSpawnNPCTitanTemplate( team, settings )
 	table.title		<- null
 	table.decal 	<- null
 
-	
-
 	SetModelSkinFromSettings( table, settings, team ) // Use the table-populating function
 	table.team      = team
 	table.settings  = settings
@@ -556,12 +721,9 @@ function CreateNPCTitanForPlayer( player, origin, angles, delayedCreation = fals
 		GiveTitanWeaponsForPlayer( player, npcTitan )
 
 	SetTitanOSForPlayer( player )
-	//table.core = SetTitanCoreForPlayer( player )
 
 	if ( !IsTrainingLevel())
 		SetDecalForTitan( player )
-		//SetTitanCoreForPlayer( player )
-
 	// start a new titan building when the current titan dies
 	AddSoulDeathFunc( UpdateSoulDeath )
 
@@ -583,7 +745,10 @@ function UpdateSoulDeath( soul )
 
 	player.OnDestroyTitan()
 
-	ClearPlayerActiveObjective( player )
+	// Nexon clears the objective when doing this because they used the objective system
+	// To show people how to deploy their titan etc
+	// We dont use any of that, so getting rid of this
+	//ClearPlayerActiveObjective( player )
 }
 
 
@@ -809,29 +974,109 @@ function TitanLaserScan_Cleanup( titan )
 }
 
 
-//HACK HACK HACK. For Trailer team. Do not ship!
+// The buggy copies a normal (not Turbo Drop) titanfall: DropReplacementTitan plays HOTDROP_TURBO_ANIM, read here from
+// ATLAS_MODEL (starts 10,679 units up, "second_stage" at 3.0 s, "titan_impact" at 5.03 s), with
+// SuperHotDropReplacementTitan's sounds: the turbo begin sound at the start and the landing sound at "second_stage".
+// Seconds between the fall path's samples of the animation's OFFSET attachment.
+const TRAILER_BUGGY_PATH_STEP = 0.05
+// The titan hotdrop's trail effect (HOTDROP_TRAIL_FX of mp/_titan_hotdrop.nut, which precaches it).
+const TRAILER_BUGGY_TRAIL_FX = "hotdrop_hld_warp"
+// Radius of the impact's physics push, as OnHotdropImpact.
+const TRAILER_BUGGY_PUSH_RADIUS = 512
+
+// Dev menu "Trailer Titan Drop": hotdrops the HL2 buggy onto the crosshair spot. SpawnBuggyAtCrosshair comes from
+// the hl2_content addon (scripts/vscripts/autorun/sv_hl2_buggy.nut).
 function ClientCommand_TrailerTitanDrop( player )
 {
-	local spawnPoint = GetTitanReplacementPoint( player, false )
-	thread DropNPCTitanForTrailer( player, spawnPoint )
+	if ( !( "SpawnBuggyAtCrosshair" in getroottable() ) )
+		throw "TrailerTitanDrop: SpawnBuggyAtCrosshair is not loaded; enable the hl2_content addon"
+
+	thread HotDropBuggyForTrailer( player )
 	return true
 }
 
-function DropNPCTitanForTrailer( player, spawnPoint )
+// The titan hotdrop's fall, sounds, trail and impact (SuperHotDrop, OnHotdropImpact): the buggy has no hotdrop
+// animation, so a mover carries it along the titan animation's path, and it is released to physics at the impact.
+function HotDropBuggyForTrailer( player )
 {
-	local origin = spawnPoint.origin
-	local angles
-	if ( spawnPoint.angles )
-		angles = spawnPoint.angles
-	else
-		angles = VectorToAngles( FlattenVector( player.GetViewVector() ) * -1 )	// face the player
+	local buggy = SpawnBuggyAtCrosshair( player )
+	// Like the titan's hotdrop: nobody gets in before it lands. SpawnBuggyAtCrosshair left it unlocked and usable.
+	buggy.UnsetUsable()
+	local landing = buggy.GetOrigin()
+	local drop = GetTrailerBuggyDropPath( landing, buggy.GetAngles() )
+	local start = drop.path[0]
 
-	printt( "Dropping NPC titan at " + origin + " with angles " + angles )
+	local mover = CreateScriptMover( null, start, buggy.GetAngles() )
+	buggy.SetOrigin( start )
+	buggy.SetParent( mover )
 
-	local titanDataTable = GetPlayerClassDataTable( player, "titan" )
-	local settings = titanDataTable.playerSetFile
+	local trail = CreateEntity( "info_particle_system" )
+	trail.kv.effect_name = TRAILER_BUGGY_TRAIL_FX
+	trail.kv.start_active = 1
+	DispatchSpawn( trail )
+	trail.SetOrigin( start )
+	trail.SetParent( buggy )
 
-	local titan = CreateNPCTitanFromSettings( settings, player.GetTeam(), origin, angles )
-	GiveTitanWeaponsForPlayer( player, titan )
-	waitthread SuperHotDrop( titan, "at_hotdrop_drop_2knee_turbo_upgraded", origin, angles )
+	OnThreadEnd(
+		function() : ( buggy, mover, trail )
+		{
+			if ( IsValid( buggy ) )
+				buggy.ClearParent()
+			if ( IsValid( mover ) )
+				mover.Kill()
+			if ( IsValid( trail ) )
+				trail.Kill()
+		}
+	)
+	buggy.EndSignal( "OnDestroy" )
+
+	EmitDifferentSoundsAtPositionForPlayerAndWorld( "titan_hot_drop_turbo_begin", "titan_hot_drop_turbo_begin_3P", landing, player )
+	// Each frame aims the mover at the next path sample by the clock: a 'wait' lasts at least one server frame,
+	// so counting waits would stretch the fall.
+	local startTime = Time()
+	local landingSoundPlayed = false
+	while ( true )
+	{
+		local elapsed = Time() - startTime
+		if ( !landingSoundPlayed && elapsed >= drop.secondStageTime )
+		{
+			EmitDifferentSoundsAtPositionForPlayerAndWorld( "titan_drop_pod_turbo_landing", "titan_drop_pod_turbo_landing_3P", landing, player )
+			landingSoundPlayed = true
+		}
+
+		local sampleIndex = ( elapsed / TRAILER_BUGGY_PATH_STEP ).tointeger() + 1
+		if ( sampleIndex >= drop.path.len() )
+			break
+
+		mover.MoveTo( drop.path[ sampleIndex ], sampleIndex * TRAILER_BUGGY_PATH_STEP - elapsed )
+		wait 0
+	}
+
+	buggy.ClearParent()
+	buggy.Fire( "Unlock" )
+	buggy.SetUsable()
+	CreateExplosion( landing, 400, 23000, TITANFALL_INNER_RADIUS, TITANFALL_OUTER_RADIUS, player, 0, null, eDamageSourceId.titan_fall, false, HOTDROP_IMPACT_FX_TABLE, true )
+	CreateShake( landing, 16, 150, 2, 1500 )
+	// Force only, players pushed, radial, line of sight tested (OnHotdropImpact's flags).
+	CreatePhysExplosion( landing + Vector( 0, 0, 10 ), TRAILER_BUGGY_PUSH_RADIUS, "large", 15 )
+}
+
+// Where the titanfall animation puts its OFFSET attachment every TRAILER_BUGGY_PATH_STEP seconds up to the impact,
+// moved so that the impact lands on 'landing', and the time of its "second_stage" event.
+function GetTrailerBuggyDropPath( landing, angles )
+{
+	local dummy = CreatePropDynamic( ATLAS_MODEL, landing, angles )
+	local impactTime = GetHotDropImpactTime( dummy, HOTDROP_TURBO_ANIM )
+	local secondStageFrac = dummy.GetScriptedAnimEventCycleFrac( HOTDROP_TURBO_ANIM, "second_stage" )
+	Assert( secondStageFrac > -1, "No event second_stage in " + HOTDROP_TURBO_ANIM )
+	local impact = dummy.Anim_GetAttachmentAtTime( HOTDROP_TURBO_ANIM, "OFFSET", impactTime ).position
+
+	local path = []
+	for ( local time = 0.0; time < impactTime; time += TRAILER_BUGGY_PATH_STEP )
+		path.append( landing + dummy.Anim_GetAttachmentAtTime( HOTDROP_TURBO_ANIM, "OFFSET", time ).position - impact )
+	path.append( landing )
+
+	local result = { path = path, secondStageTime = secondStageFrac * dummy.GetSequenceDuration( HOTDROP_TURBO_ANIM ) }
+	dummy.Destroy()
+	return result
 }

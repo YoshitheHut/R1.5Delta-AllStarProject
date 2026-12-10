@@ -12,7 +12,7 @@ function CreateTitan( offhand_override_data )
 	local core_start = StartAutoBurstCore
 	local core_end = EndAutoBurstCore
 
-	printl( "Ronin Created" )
+	//printl( "Ronin Created" )
 
 	MasterTitanCreation( 
 		"titan_ronin", 

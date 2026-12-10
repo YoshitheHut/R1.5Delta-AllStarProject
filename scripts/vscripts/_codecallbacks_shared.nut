@@ -141,6 +141,9 @@ function CodeCallback_PlayerClassChanged( player )
 		player.UpdateMoveSpeedScale()
 
 		InitDamageStates( player )
+
+		foreach ( callbackInfo in level.onPlayerClassChangedCallbacks )
+			callbackInfo.func.acall( [callbackInfo.scope, player] )
 	}
 
 	switch ( newClass )
@@ -233,7 +236,7 @@ function CodeCallback_Lunge( player, playerForwardDir, playerVelocity )
 		return playerVelocity
 	}
 
-	if ( target.GetTeam() == player.GetTeam() )
+	if ( ShouldPreventFriendlyFire( target, player ) )
 	{
 		local targetPos = GetTitanHijackOrigin( target )
 		local angles = GetTitanHijackAngles( target )

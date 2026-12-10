@@ -20,6 +20,7 @@ IncludeScript( "_utility_ui" )
 IncludeScript( "_utility_shared_all" )
 IncludeScript( "_settings" ) // UI script doesn't need everything in this, reorganize
 IncludeScript( "_ui_vars" )
+IncludeScript( "_survival_skill_tree" )
 IncludeFile( "_persistentdata" )
 IncludeFile( "_items" )
 IncludeFile( "_playlist" )
@@ -33,6 +34,7 @@ IncludeFile( "_challenges_shared")
 IncludeScript( "_loadouts" )
 IncludeFile( "_stats_shared" )
 IncludeFile( "_challenges_content")
+IncludeFile( "_achievements" )
 IncludeFile( "_xp" )
 IncludeFile( "ui/_footer" )
 IncludeScript( "ui/menu_dev" )
@@ -41,11 +43,13 @@ IncludeScript( "ui/_loadout_shared" )
 IncludeFile( "ui/menu_image_walk_through" )
 IncludeFile( "ui/menu_main" )
 IncludeFile( "ui/menu_serverbrowser" )
+IncludeFile( "ui/menu_serverbrowser_tiles" )
 IncludeFile( "ui/menu_addons")
 IncludeFile( "ui/menu_hud_settings" )
 IncludeFile( "ui/menu_hud_settings_r1d" )
 IncludeFile( "ui/menu_vote" )
 IncludeFile( "ui/menu_vote_target" )
+IncludeFile( "ui/menu_survival_skills" )
 IncludeFile( "ui/menu_options" )
 IncludeFile( "ui/menu_black_market_main" )
 IncludeFile( "ui/menu_black_market" )
@@ -98,6 +102,7 @@ IncludeFile( "ui/menu_advocate_letter" )
 IncludeFile( "ui/menu_credits" )
 IncludeFile( "ui/menu_map_select" )
 IncludeFile( "ui/menu_mode_select" )
+IncludeFile( "ui/menu_mode_variants" )
 IncludeFile( "ui/menu_ranked_mode_info" )
 IncludeScript( "_pdef_client" )
 
@@ -148,7 +153,6 @@ function main()
 	uiGlobal.starsPanelVisible <- false
 	uiGlobal.ui_ChallengeProgress <- {}
 	uiGlobal.doTraining <- false
-	uiGlobal.setServerPublicNextPrivateLobby <- false
 	uiGlobal.selectedVote <- -1
 
 	RegisterSignal( "LevelShutdown" )
@@ -595,12 +599,6 @@ function UICodeCallback_LevelLoadingFinished( error )
 	if ( !IsLobby() )
 		InitRankGracePeriodEndTime()
 
-	if( uiGlobal.setServerPublicNextPrivateLobby )
-	{
-		uiGlobal.setServerPublicNextPrivateLobby <- false
-		ClientCommand( "hide_server 0" )
-	}
-
 	uiGlobal.loadingLevel = null
 	Signal( uiGlobal.signalDummy, "LevelFinishedLoading" )
 	if ( IsConnected() )
@@ -627,6 +625,7 @@ function UICodeCallback_LevelInit( levelname )
 		uiGlobal.itemsInitialized <- true
 		InitStatsTables()
 		CreateChallenges()
+		CreateAchievements()
 	}
 
 	if ( uiGlobal.matchmaking )
@@ -684,7 +683,7 @@ function UICodeCallback_LevelInit( levelname )
 		    if ( ShouldShowBurnCardMenu() )
 		    	AdvanceMenu( GetMenu( "BurnCards_pickcard" ) )
 
-			if ( gameModeString != PILOT_SKIRMISH && gameModeString != GUN_GAME ) //JFS. For R2 maybe try checking against Riff settings to see if Titans are disabled or not.
+			if ( gameModeString != PILOT_SKIRMISH && gameModeString != LIVE_FIRE && gameModeString != GUN_GAME ) //JFS. For R2 maybe try checking against Riff settings to see if Titans are disabled or not.
 				AdvanceMenu( GetMenu( "TitanLoadoutsMenu" ) )
 
 			if ( !IsTitanOnlyMode() && gameModeString != GUN_GAME )
@@ -695,8 +694,14 @@ function UICodeCallback_LevelInit( levelname )
 		    SetLoadoutSelectionFinished()
 	    }
 
-		Assert( gameModeString in gameModesStringToIdMap, "'" + gameModeString + "' must exist in gameModesStringToIdMap table" )
-	    local gameModeId = gameModesStringToIdMap[gameModeString]
+		local gameModeId
+		if ( isLobby && ( gameModeString == VARIETY_PACK || gameModeString == "all_mini" ) )
+			gameModeId = gameModesStringToIdMap[CAMPAIGN]
+		else
+		{
+			Assert( gameModeString in gameModesStringToIdMap, "'" + gameModeString + "' must exist in gameModesStringToIdMap table" )
+			gameModeId = gameModesStringToIdMap[gameModeString]
+		}
 
 	    local mapId = eMaps.invalid
 	    if ( levelname in getconsttable().eMaps )
@@ -1023,11 +1028,13 @@ function InitMenus()
 	AddMenu( "ModesMenu", "resource/ui/menus/mode_select.menu" )
 	AddMenu( "MatchSettingsMenu", "resource/ui/menus/match_settings.menu" )
 	AddMenu( "ServerBrowserMenu", "resource/ui/menus/server_browser.menu", "#FIND_MATCH" )
+	AddMenu( "ServerBrowserTilesMenu", "resource/ui/menus/server_browser_tiles.menu", "#FIND_MATCH" )
 	AddMenu( "Addons", "resource/ui/menus/addons.menu", "ADDONS" )
 	AddMenu( "HudSettingsMenu", "resource/ui/menus/hudsettings.menu", "#HUD_SETTINGS" )
 	AddMenu( "HudSettingsR1DMenu", "resource/ui/menus/hudsettings_r1d.menu", "#HUD_SETTINGS_R1D" )
 	AddMenu( "VoteMenu", "resource/ui/menus/vote.menu", "#START_VOTE" )
 	AddMenu( "VoteTargetMenu", "resource/ui/menus/votetarget.menu", "#VOTETYPE_TARGET" )
+	AddMenu( "SurvivalSkillsMenu", "resource/ui/menus/survival_skills.menu", "#TECHTREE_TEXT" )
 
 	AddMenu( "BlackMarketMenu", "resource/ui/menus/blackMarket.menu", "#SHOP_TITLE" )
 	AddMenu( "BlackMarketMainMenu", "resource/ui/menus/blackMarket_main.menu", "#SHOP_TITLE" )
@@ -1070,6 +1077,14 @@ function InitMenus()
 	AddMenu( "TitanLoadoutsMenu", "resource/ui/menus/titanloadouts.menu" )
 	AddMenu( "RankedPlayMenu", "resource/ui/menus/rankedplay.menu", "#RANKED_MENU_TITLE" )
 	AddSubmenu( "RankedInviteMenu", "resource/ui/menus/ranked_invite.menu" )
+	AddSubmenu( "ModeVariantAttritionMenu", "resource/ui/menus/mode_variant_attrition.menu" )
+	AddSubmenu( "ModeVariantCTFMenu", "resource/ui/menus/mode_variant_ctf.menu" )
+	AddSubmenu( "ModeVariantMFDMenu", "resource/ui/menus/mode_variant_mfd.menu" )
+	AddSubmenu( "ModeVariantLTSMenu", "resource/ui/menus/mode_variant_lts.menu" )
+	AddSubmenu( "ModeVariantPilotMenu", "resource/ui/menus/mode_variant_pilot.menu" )
+	AddSubmenu( "ModeVariantFFAMenu", "resource/ui/menus/mode_variant_ffa.menu" )
+	AddSubmenu( "ModeVariantTitanBrawlMenu", "resource/ui/menus/mode_variant_titanbrawl.menu" )
+	AddSubmenu( "ModeVariantSurvivalMenu", "resource/ui/menus/mode_variant_survival.menu" )
 	AddMenu( "RankedModesMenu", "resource/ui/menus/ranked_modes.menu" )
 	AddMenu( "RankedTiersMenu", "resource/ui/menus/rankedtiers.menu", "#RANKED_PLAY_RANKS_BUTTON" )
 	AddMenu( "RankedSeasonsMenu", "resource/ui/menus/rankedseasons.menu", "#RANKED_PLAY_SEASONS_BUTTON" )
@@ -1097,7 +1112,7 @@ function InitMenus()
 	AddSubmenu( "AbilitySelectMenu", "resource/ui/menus/abilityselect.menu" )
 	AddSubmenu( "PassiveSelectMenu", "resource/ui/menus/passiveselect.menu" )
 	AddSubmenu( "TitanOSSelectMenu", "resource/ui/menus/titanosselect.menu" )
-	AddSubmenu( "TitanSelectMenuTTP", "resource/ui/menus/titanselectTTP.menu" )//other menu if disabled had issues
+	AddSubmenu( "TitanSelectMenuTTP", "resource/ui/menus/titanselectTTP.menu" )
 	AddSubmenu( "DecalSelectMenu", "resource/ui/menus/decalselect.menu" )
 	if( developer() == 1 )
 	{
@@ -1110,6 +1125,7 @@ function InitMenus()
 	InitMainMenu( GetMenu( "MainMenu" ) )
 
 	InitServerBrowserMenu( GetMenu( "ServerBrowserMenu" ) )
+	InitServerBrowserTilesMenu( GetMenu( "ServerBrowserTilesMenu" ) )
 
 	InitAddonsMenu( GetMenu( "Addons" ) )
 
@@ -1117,6 +1133,7 @@ function InitMenus()
 	InitHudSettingsR1DMenu( GetMenu( "HudSettingsR1DMenu" ) )
 	InitVoteMenu( GetMenu( "VoteMenu" ) )
 	InitVoteTargetMenu( GetMenu( "VoteTargetMenu" ) )
+	InitSurvivalSkillsMenu( GetMenu( "SurvivalSkillsMenu" ) )
 
 	// Intro
 	InitIntroMenu( GetMenu( "IntroMenu" ) )
@@ -1155,6 +1172,7 @@ function InitMenus()
 	// Private Match
 	InitMapsMenu()
 	InitModesMenu( GetMenu( "ModesMenu" ) )
+	InitModeVariantMenus()
 	InitMatchSettingsMenu( GetMenu( "MatchSettingsMenu" ) )
 
 	InitAdvocateLetterMenu()
@@ -1233,7 +1251,7 @@ function InitMenus()
 			button.Show()
 	}
 
-	AddEventHandlerToButtonClass( menu, "ServerBrowserButtonClass", UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ServerBrowserMenu" ) ) )
+	AddEventHandlerToButtonClass( menu, "ServerBrowserButtonClass", UIE_CLICK, ServerBrowserButton_Activate )
 	AddEventHandlerToButtonClass( menu, "VoteButtonClass", UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "VoteMenu" ) ) )
 	AddEventHandlerToButtonClass( menu, "VoteTargetButtonClass", UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "VoteTargetMenu" ) ) )
 
@@ -1261,6 +1279,7 @@ function InitMenus()
 	AddEventHandlerToButtonClass( menu, "BtnTitanWeapons", UIE_CLICK, WeaponTitanStatsMenuHandler )
 	AddEventHandlerToButtonClass( menu, "BtnLevels", UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ViewStats_Levels_Menu" ) ) )
 	AddEventHandlerToButtonClass( menu, "BtnMisc", UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ViewStats_Misc_Menu" ) ) )
+	AddEventHandlerToButtonClass( menu, "BtnAchievements", UIE_CLICK, OpenAchievementsMenu )
 
 	// Black Market
 	local menu = GetMenu( "BlackMarketMainMenu" )
@@ -1305,6 +1324,24 @@ function InitMenus()
 
 	//thread ToggleButtonStates( swchLookInvert )
 	InitChallengesMenu()
+}
+
+// The server browser style picked in the R1Delta settings (delta_server_browser_style): 1 the tile grid, 0 the classic list
+function GetServerBrowserMenu()
+{
+	if ( GetConVarInt( "delta_server_browser_style" ) == 1 )
+		return GetMenu( "ServerBrowserTilesMenu" )
+
+	return GetMenu( "ServerBrowserMenu" )
+}
+
+// Picks the browser when clicked, so a style change applies the next time it is opened
+function ServerBrowserButton_Activate( button )
+{
+	if ( button.IsLocked() )
+		return
+
+	AdvanceMenu( GetServerBrowserMenu() )
 }
 
 function AdvanceMenuEventHandler( menu )
@@ -1730,6 +1767,38 @@ function OpenMenuWrapper( menu, focusDefault )
 			OnOpenRankedInviteMenu()
 			break
 
+		case "ModeVariantAttritionMenu":
+			OnOpenModeVariantMenu( "ModeVariantAttritionMenu" )
+			break
+
+		case "ModeVariantCTFMenu":
+			OnOpenModeVariantMenu( "ModeVariantCTFMenu" )
+			break
+
+		case "ModeVariantMFDMenu":
+			OnOpenModeVariantMenu( "ModeVariantMFDMenu" )
+			break
+
+		case "ModeVariantLTSMenu":
+			OnOpenModeVariantMenu( "ModeVariantLTSMenu" )
+			break
+
+		case "ModeVariantPilotMenu":
+			OnOpenModeVariantMenu( "ModeVariantPilotMenu" )
+			break
+
+		case "ModeVariantFFAMenu":
+			OnOpenModeVariantMenu( "ModeVariantFFAMenu" )
+			break
+
+		case "ModeVariantTitanBrawlMenu":
+			OnOpenModeVariantMenu( "ModeVariantTitanBrawlMenu" )
+			break
+
+		case "ModeVariantSurvivalMenu":
+			OnOpenModeVariantMenu( "ModeVariantSurvivalMenu" )
+			break
+
 		case "RankedPlayMenu":
 			OnOpenRankedPlayMenu()
 			break
@@ -1862,6 +1931,10 @@ function OpenMenuWrapper( menu, focusDefault )
 			OnOpenServerBrowserMenu( menu );
 			break;
 
+		case "ServerBrowserTilesMenu":
+			OnOpenServerBrowserTilesMenu( menu )
+			break
+
 		default:
 			if ( "openFunc" in menu.s )
 			{
@@ -1973,6 +2046,17 @@ function CloseMenuWrapper( menu )
 			OnCloseRankedInviteMenu()
 			break
 
+		case "ModeVariantAttritionMenu":
+		case "ModeVariantCTFMenu":
+		case "ModeVariantMFDMenu":
+		case "ModeVariantLTSMenu":
+		case "ModeVariantPilotMenu":
+		case "ModeVariantFFAMenu":
+		case "ModeVariantTitanBrawlMenu":
+		case "ModeVariantSurvivalMenu":
+			OnCloseModeVariantMenus()
+			break
+
 		case "RankedPlayMenu":
 			OnCloseRankedPlayMenu()
 			break
@@ -2041,6 +2125,10 @@ function CloseMenuWrapper( menu )
 		case "ServerBrowserMenu":
 			OnCloseServerBrowserMenu( menu );
 			break;
+
+		case "ServerBrowserTilesMenu":
+			OnCloseServerBrowserTilesMenu( menu )
+			break
 
 		default:
 			if ( "closeFunc" in menu.s )
