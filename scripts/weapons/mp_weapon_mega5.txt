@@ -1,10 +1,10 @@
 WeaponData
 {
 	// General
-	"printname"   									"Titan Hover"
-    "shortprintname"                              	"Titan Hover"
-	"description" 									"Allows the titan to fly while activated."
-	"longdesc"										"Allows the titan to fly while activated, take-off height will deteriorate while hovering."
+	"printname"   									"#WPN_TITAN_HOVER"
+    "shortprintname"                              	"#WPN_TITAN_HOVER"
+	"description" 									"#WPN_TITAN_HOVER_desc"
+	"longdesc"										"#WPN_TITAN_HOVER_LONGDESC"
 	"weaponClass" 									"titan"
 	"server_vscript"  								"weapons/mp_titanability_hover"
 	"client_vscript"  								"weapons/mp_titanability_hover"

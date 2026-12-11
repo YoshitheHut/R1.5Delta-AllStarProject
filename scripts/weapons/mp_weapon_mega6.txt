@@ -1,10 +1,10 @@
 WeaponData
 {
 	// General
-	"printname"   									"Predator Cannon"
-    "shortprintname"                              	"Predator Cannon"
-	"description" 									"Titan Gatling Gun."
-	"longdesc"										"Heavy rapid fire titan gatling gun with a close range mode and long range mode."
+	"printname"   									"#WPN_TITAN_GATLING"
+    "shortprintname"                              	"#WPN_TITAN_GATLING"
+	"description" 									"#WPN_TITAN_GATLING_DESC"
+	"longdesc"										"#WPN_TITAN_GATLING_LONGDESC"
 	"weaponClass" 									"titan"
 	"fire_mode"                                     "auto"
 	"server_vscript"  								"weapons/mp_titanweapon_gatling"

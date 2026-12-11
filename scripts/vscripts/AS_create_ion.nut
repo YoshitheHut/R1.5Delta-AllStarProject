@@ -28,12 +28,12 @@ function CreateTitan( offhand_override_data )
 		"special_atlas", 
 		"titan_atlas", 
 		50, 
-		"Ion", 
-		"An energy based titan with dual tactical systems.", 
+		"#TITAN_ION_NAME", 
+		"#TITAN_ION_DESC", 
 		"../ui/menu/loadouts/titan_chassis_atlas_imc", 
 		"../ui/menu/loadouts/titan_chassis_atlas_mcor", 
-		"Core Ability: Piercer Core", 
-		"Deploys a variant of the Charge Cannon built to charge to a higher capacity.", 
+		"#TITAN_ION_CORE", 
+		"#TITAN_ION_CORE_DESC", 
 		"../ui/menu/items/mod_icons/instant_shot", 
 		85, 
 		90, 
@@ -66,7 +66,7 @@ function StartPiercerCore( soul )//decided they should have their shields with i
 	local titan = soul.GetTitan()
 	RegisterPreviousWeapons( titan )
 	TakePlayerWeapons( soul, "ordnance" )
-	thread ReplaceTitanWeapon( titan, "mp_weapon_mega4", ["piercer_core"], "ordnance" )
+	thread ReplaceTitanWeapon( titan, "mp_titanweapon_charge_cannon", ["piercer_core"], "ordnance" )
 }
 
 main()

@@ -5,10 +5,10 @@ function CustomTitansScripts()
 {
 	ExpectedCustomScripts.append("AS_create_legion")
 	ExpectedCustomScripts.append("AS_create_scorch")
-	ExpectedCustomScripts.append("AS_create_tone")
 	ExpectedCustomScripts.append("AS_create_ion")
-	ExpectedCustomScripts.append("AS_create_ronin")
+	ExpectedCustomScripts.append("AS_create_tone")
 	ExpectedCustomScripts.append("AS_create_northstar")
+	ExpectedCustomScripts.append("AS_create_ronin")
 }
 
 function main()

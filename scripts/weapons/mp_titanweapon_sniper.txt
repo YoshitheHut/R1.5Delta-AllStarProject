@@ -300,6 +300,16 @@ WeaponData
 
 			"is_burn_mod"		"1"
 		}
+		auto_rifle
+		{
+			"printname"   									"#WPN_TITAN_SNIPER_AUTO"
+    		"shortprintname"                              	"#WPN_TITAN_SNIPER_SHORT_AUTO"
+			"fire_mode"   									"auto"
+			"fire_rate"   									"1.2"
+			"ammo_clip_size"   								"7"
+			"charge_time" 									"*1.5"
+			"zoom_fov"										"40"
+		}
 	}
 
 	CrosshairData

@@ -117,6 +117,8 @@ const SURVIVAL_TRIOS = "survival_trios"	// the playlist of Survival in teams of 
 const FIRETEAM = "fireteam"		// four teams of three (TEAM_SURVIVAL0 to TEAM_SURVIVAL3) play Attrition against each other and a neutral AI force (TEAM_SPECTRE)
 const WINGMAN_FFA = "wffa"		// Free For All in teams of two (TEAM_SURVIVAL0 to TEAM_SURVIVAL7)
 
+const R1DOT5_CAMPAIGN = "r1dot5_campaign"
+
 const SURVIVAL_ITEM_ENABLE_DELAY = 12 // Survival: seconds an item crate stays hidden after it is created
 
 const MAX_TRACKED_CHALLENGES = 3
@@ -1714,6 +1716,7 @@ enum ePrivateMatchModes
 	ttdm,
 	tmfd,
 	tmfdp,
+	ttdm_auto,
 	all,
 	all_mini,
 	ctt,
@@ -1727,7 +1730,8 @@ enum ePrivateMatchModes
 	survival,
 	fireteam,
 	wffa,
-	survival_trios	// the playlist SURVIVAL_TRIOS, game mode SURVIVAL (GetGameModeOfPrivateMatchMode)
+	survival_trios,	// the playlist SURVIVAL_TRIOS, game mode SURVIVAL (GetGameModeOfPrivateMatchMode)
+	r1dot5_campaign
 }
 
 
@@ -2407,6 +2411,17 @@ pmSettingsMap["pm_score_limit"]["ttdm"] <- [
 	75,
 	100,
 ]
+pmSettingsMap["pm_score_limit"]["ttdm_auto"] <- [
+	10,
+	20,
+	30,
+	40,
+	50,
+	60,
+	75,
+	100,
+	200,
+]
 pmSettingsMap["pm_score_limit"]["ttdm_turbo"] <- [
 	10,
 	20,
@@ -2438,6 +2453,7 @@ pmSettingsMap["pm_score_limit"]["tmfdp"] <- [
 	50,
 ]
 pmSettingsMap["pm_score_limit"]["campaign_carousel"] <- [0]
+pmSettingsMap["pm_score_limit"]["r1dot5_campaign"] <- [0]
 pmSettingsMap["pm_score_limit"]["all"] <- [0]
 pmSettingsMap["pm_score_limit"]["all_mini"] <- [0]
 pmSettingsMap["pm_score_limit"]["ctt"] <- [

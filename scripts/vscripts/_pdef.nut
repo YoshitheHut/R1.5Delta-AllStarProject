@@ -57,6 +57,7 @@ function InitPersistence()
         tmfdp = 15
 		bb = 16
 		uplink = 17
+		ttdm_auto = 18
     }
 
     AddPersistenceEnum("gameModes", gameModes)
@@ -171,9 +172,8 @@ function InitPersistence()
 	    mp_titanweapon_minigun = 42 // Thunderbolt (minigun)
 	    mp_titanweapon_charge_cannon = 43 // Charge Cannon
 	    mp_titanweapon_shoulder_turret = 44
-		mp_weapon_mega5 = 45
     }
-
+	//mp_weapon_mega5 = 45
     AddPersistenceEnum("loadoutItems", loadoutItems)
 
     ::pilotMod <- {
@@ -291,6 +291,7 @@ function InitPersistence()
 	    hydraulic_launcher = 30
 	    plasma_rifle = 31
 		full_burst = 32
+		auto_rifle = 33
     }
 
     AddPersistenceEnum("titanMod", titanMod)
