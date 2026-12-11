@@ -329,7 +329,7 @@ function GiveHotDropTitanWeaponsForPlayer( player, titan )
 		CreateTitanRocketPods( soul, titan )
 	}
 
-	if ( ordn == "mp_weapon_mega4" || spec == "mp_weapon_mega4" )
+	if ( ordn == "mp_titanweapon_charge_cannon" || spec == "mp_titanweapon_charge_cannon" )
 		CreateChargeCannon( soul, titan )
 	
 
@@ -527,7 +527,7 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 	{
 		switch ( loadout_special )
 		{
-			case "mp_weapon_mega4":
+			case "mp_titanweapon_charge_cannon":
 				if ( loadout_ordnance == "mp_titanweapon_salvo_rockets" )
 				{
 					return "mp_titanweapon_shoulder_rockets"
@@ -572,16 +572,16 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 		switch ( loadout_ordnance )
 		{
 			case "mp_titanweapon_salvo_rockets":
-				if ( loadout_special == "mp_weapon_mega4" )
+				if ( loadout_special == "mp_titanweapon_charge_cannon" )
 				{
 					return "mp_titanweapon_bubble_shield"
 				}
-				return "mp_weapon_mega4"
+				return "mp_titanweapon_charge_cannon"
 			
 			case "mp_titanweapon_homing_rockets":
 				if ( loadout_special == "mp_titanweapon_vortex_shield" )
 				{
-					return "mp_weapon_mega4"
+					return "mp_titanweapon_charge_cannon"
 				}
 				return "mp_titanweapon_vortex_shield"
 			
@@ -601,7 +601,7 @@ function TryDualOffhandWeaponry( loadout_special, loadout_ordnance, replaces_tac
 			
 			default:
 				if ( loadout_ordnance == "mp_titanweapon_salvo_rockets" )
-					return "mp_weapon_mega4"
+					return "mp_titanweapon_charge_cannon"
 				if ( loadout_ordnance == "mp_titanweapon_homing_rockets" )
 					return "mp_titanweapon_vortex_shield"
 				if ( loadout_ordnance == "mp_titanweapon_dumbfire_rockets" )
