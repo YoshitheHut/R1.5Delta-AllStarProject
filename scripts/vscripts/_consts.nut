@@ -1,4 +1,5 @@
 const PERSISTENCE_INIT_VERSION = 23
+const AS_INIT_VERSION = 1
 
 const RANDOMIZE_BOT_LOADOUT	= 1
 
@@ -1124,6 +1125,8 @@ enum eRankedContributionType
 	MarkedTargetKilled
 	MarkedEscort
 	LTS_PILOT_KILL
+	BombPlanted
+	BombDefused
 	TOTAL
 }
 
@@ -1731,7 +1734,8 @@ enum ePrivateMatchModes
 	fireteam,
 	wffa,
 	survival_trios,	// the playlist SURVIVAL_TRIOS, game mode SURVIVAL (GetGameModeOfPrivateMatchMode)
-	r1dot5_campaign
+	r1dot5_campaign,
+	bb
 }
 
 
@@ -1796,6 +1800,7 @@ enum eEventNotifications
 	TeammateSwitchedTeams,
 	EnemySwitchedTeams,
 	YouSwitchedTeams,
+	AS_ChangingMap,
 }
 
 enum ePrivateMatchStartState
@@ -1896,6 +1901,8 @@ const SCOREBOARD_MATERIAL_FLAG_RETURN = "../ui/menu/scoreboard/sb_icon_flag_retu
 const SCOREBOARD_MATERIAL_FLAG_CAPTURE = "../ui/menu/scoreboard/sb_icon_flag_capture"
 const SCOREBOARD_MATERIAL_MARKED_FOR_DEATH_TARGET_KILLS = "../ui/menu/scoreboard/sb_icon_marked_for_death"
 const SCOREBOARD_MATERIAL_VICTORY_CONTRIBUTION = "../ui/menu/scoreboard/sb_icon_victory_contribution"
+const SCOREBOARD_MATERIAL_BOMB_PLANTED = "../ui/menu/scoreboard/sb_icon_bomb_planted"
+const SCOREBOARD_MATERIAL_BOMB_DEFUSED = "../ui/menu/scoreboard/sb_icon_bomb_defused"
 
 const SCOREBOARD_MATERIAL_PROMO = "../ui/menu/rank_icons/promo"
 
@@ -2453,7 +2460,6 @@ pmSettingsMap["pm_score_limit"]["tmfdp"] <- [
 	50,
 ]
 pmSettingsMap["pm_score_limit"]["campaign_carousel"] <- [0]
-pmSettingsMap["pm_score_limit"]["r1dot5_campaign"] <- [0]
 pmSettingsMap["pm_score_limit"]["all"] <- [0]
 pmSettingsMap["pm_score_limit"]["all_mini"] <- [0]
 pmSettingsMap["pm_score_limit"]["ctt"] <- [
@@ -2578,6 +2584,9 @@ pmSettingsMap["pm_burn_cards"] <- [
 	9,
 	10,
 ]
+
+pmSettingsMap["pm_score_limit"]["r1dot5_campaign"] <- [500]
+//pmSettingsMap["pm_time_limit"]["r1dot5_campaign"] <- [-1]
 
 playlistVarMap <- {}
 // Pilot
@@ -2754,3 +2763,6 @@ enum eUIEvent
 
 // Just for script stuff
 const R1D_SCRIPT_MAX_COOP_PLAYERS = 32
+
+const MAP_CHANGE_PROMPT_PRESS = "#MAP_CHANGE_PRESS"
+const MAP_CHANGE_PROMPT_HOLD = "#MAP_CHANGE_HOLD"

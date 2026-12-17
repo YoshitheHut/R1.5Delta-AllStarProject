@@ -651,6 +651,7 @@ function InitPersistence()
 		mp_weapon_dmr_scope_12x = 127
 		mp_titanweapon_shotgun_plasma_rifle = 128
 		mp_weapon_semipistol_slammer = 129
+		mp_titanweapon_sniper_auto_rifle = 130
     }
 
     AddPersistenceEnum("modsCombined", modsCombined)
@@ -2141,6 +2142,14 @@ function InitPersistence()
 
     AddPersistenceKey("playlistAnnouncementSeen", "bool")
 	AddPersistenceKey("delta.everythingUnlocked", "bool")
+
+	//R1.5 AllStars
+
+	AddPersistenceKey("AS_Init_Version", "int")
+	AddPersistenceKey("AS_Relic_Start_Complete", "bool")
+	AddPersistenceKey("AS_CurrentMap", "string")
+	//AddPersistenceKey("AS_Relic_S_Complete", "bool")
+
 }
 function IsDelta() {
     return !GetConVarBool("net_secure")
