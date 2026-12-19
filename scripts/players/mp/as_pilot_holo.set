@@ -1,0 +1,53 @@
+#base "pilot_male_br.set"
+"as_pilot_holo"
+{
+	"pilot"
+	{
+		"gender"				"male"
+		
+		nametext				"Male Holo Pilot"
+		desctext				"Male Holo Pilot"
+		pilotImage				"../ui/menu/loadouts/pilot_character_male_battle_rifle_imc"
+	}
+
+	"global"
+	{
+		name			"as_pilot_holo"
+		
+
+		model				"models/humans/pilots/pilot_medium_stalker_m.mdl"
+		bodymodel			"models/humans/pilots/pilot_medium_stalker_m.mdl"
+		armsmodel			"models/weapons/arms/pov_pilot_medium_stalker_m.mdl"
+		bodymodel_imc		"models/humans/pilots/pilot_medium_stalker_m.mdl"
+		bodymodel_militia	"models/humans/pilots/pilot_medium_stalker_m.mdl"
+		armsmodel_imc		"models/weapons/arms/pov_pilot_medium_stalker_m.mdl"
+		armsmodel_militia	"models/weapons/arms/pov_pilot_medium_stalker_m.mdl"
+		cockpitmodel		"models/weapons/arms/human_pov_cockpit.mdl"
+
+		ClassMods
+		{
+
+		}
+	}
+	
+	"crouch"
+	{
+
+	}
+
+	"dead"
+	{
+
+	}
+
+	"observe"
+	{
+
+	}
+
+	"stand"
+	{
+
+	}
+}
+

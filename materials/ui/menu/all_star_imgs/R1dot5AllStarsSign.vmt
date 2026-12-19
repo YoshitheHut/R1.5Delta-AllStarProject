@@ -1,0 +1,8 @@
+Basic
+{
+	$basetexture		"ui/menu/all_star_imgs/R1dot5AllStarsSign"
+	$translucent		1
+	$vertexcolor		1
+	$vertexalpha		1
+	$ignorez			1
+}

@@ -1,7 +1,7 @@
 
-npc_basic_humanoid_params <- { name = "NPC_Pilot", npc_model = IMC_MALE_BR, has_weapon = true, for_titans = false, basic_func = AS_npc_static_basic_func, basic_params = { npc_anim = "CQB_Idle_Casual", npc_weapon = "models/weapons/car101/w_car101.mdl" }, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = {} }
+npc_basic_humanoid_params <- { name = "AS_SpectreTheGrafted", npc_model = IMC_SPECTRE_MODEL, npc_weapon = "random", for_titans = false, is_titan = false, basic_func = AS_npc_static_basic_func, basic_params = { npc_anim = "sp_casual_idle", npc_weapon = "models/weapons/rspn101/w_rspn101.mdl" }, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = {} }
 npc_basic_humanoid_minimap_params <- { minimap_show = true, minimap_icon = "ui/menu/all_star_imgs/R1dot5AllStarsSign", minimap_scale = 0.2 }
-npc_map_change_ship_params <- { name = "MapChanger", npc_model = DROPSHIP_MODEL, has_weapon = false, for_titans = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5, npc_prompt_press = MAP_CHANGE_PROMPT_PRESS + AS_GetNewMapName( "mp_nest2" ), npc_prompt_hold = MAP_CHANGE_PROMPT_HOLD + AS_GetNewMapName( "mp_nest2" ) }, detected_func = null, detected_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5 } }
+npc_map_change_ship_params <- { name = "AS_MapChanger", npc_model = DROPSHIP_MODEL, npc_weapon = "", for_titans = false, is_titan = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5, npc_prompt_press = MAP_CHANGE_PROMPT_PRESS + AS_GetNewMapName( "mp_nest2" ), npc_prompt_hold = MAP_CHANGE_PROMPT_HOLD + AS_GetNewMapName( "mp_nest2" ) }, detected_func = null, detected_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5 } }
 
 function main()
 {

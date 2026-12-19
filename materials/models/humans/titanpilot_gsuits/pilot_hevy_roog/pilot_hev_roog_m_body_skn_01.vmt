@@ -1,0 +1,29 @@
+"VertexlitGeneric"
+{
+	"$basetexture" "models/humans/titanpilot_gsuits/pilot_hevy_roog/pilot_hev_roog_m_body_skn_01_col"
+	"$surfaceprop" "flesh"
+	"$bumpmap" "models/humans/titanpilot_gsuits/pilot_hevy_roog/pilot_hev_roog_m_body_skn_01_nml"
+	"$envmap" "env_cubemap"
+	"$reflectiontint" "models/humans/titanpilot_gsuits/pilot_hevy_roog/pilot_hev_roog_m_body_skn_01_spc"
+	"$reflectiontintshininess" "models/humans/titanpilot_gsuits/pilot_hevy_roog/pilot_hev_roog_m_body_skn_01_spc"
+	"$reflectiontintcolor" "1"
+	"$fresnelamount" "1"
+	"$fresnelintensity" "20"
+	"$fresnelcurvesharpness" "0.98"
+	"$envmapfresnel" "1"
+	"$envmapLambertian" "2.85"
+	"$envmaptint" "[0.8 0.8 0.8]"
+	"$EnvmapSharpnessBias" "0"
+	"$specularboost" "1.5"
+	"$speculartint" "[1 1 1]"
+	"$shininess" "models\humans\titan_pilots\battle_rifle_imc_male_pilot\pilot_imc_m_gear_brp_a_urb_exp"
+
+	Proxies
+	{
+		EntityIDLightColor
+		{
+			isPilot		1
+			resultvar	$selfillumtint
+		}
+	}
+}

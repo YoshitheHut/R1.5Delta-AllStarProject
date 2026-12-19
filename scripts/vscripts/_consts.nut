@@ -266,6 +266,9 @@ const IMC_FEMALE_CQ 	= "models/humans/pilot/female_cq/pilot_female_cq.mdl"
 const MILITIA_FEMALE_DM = "models/humans/pilot/female_dm/pilot_female_dm.mdl"
 const IMC_FEMALE_DM 	= "models/humans/pilot/female_dm/pilot_female_dm.mdl"
 
+const AS_HOLO_PILOT		= "models/humans/pilots/pilot_medium_stalker_m.mdl"
+//const AS_HOLO_PILOT_VM		= "models/weapons/arms/pov_pilot_medium_stalker_m.mdl"
+
 const PILOT_SPECTRE_CORPORATE = "models/Robots/spectre/spectre_corporate_pilot.mdl"
 
 //militia hero models
@@ -2460,6 +2463,7 @@ pmSettingsMap["pm_score_limit"]["tmfdp"] <- [
 	50,
 ]
 pmSettingsMap["pm_score_limit"]["campaign_carousel"] <- [0]
+pmSettingsMap["pm_score_limit"]["r1dot5_campaign"] <- [0]
 pmSettingsMap["pm_score_limit"]["all"] <- [0]
 pmSettingsMap["pm_score_limit"]["all_mini"] <- [0]
 pmSettingsMap["pm_score_limit"]["ctt"] <- [
@@ -2584,9 +2588,6 @@ pmSettingsMap["pm_burn_cards"] <- [
 	9,
 	10,
 ]
-
-pmSettingsMap["pm_score_limit"]["r1dot5_campaign"] <- [500]
-//pmSettingsMap["pm_time_limit"]["r1dot5_campaign"] <- [-1]
 
 playlistVarMap <- {}
 // Pilot

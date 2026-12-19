@@ -2144,11 +2144,9 @@ function InitPersistence()
 	AddPersistenceKey("delta.everythingUnlocked", "bool")
 
 	//R1.5 AllStars
-
-	AddPersistenceKey("AS_Init_Version", "int")
-	AddPersistenceKey("AS_Relic_Start_Complete", "bool")
-	AddPersistenceKey("AS_CurrentMap", "string")
-	//AddPersistenceKey("AS_Relic_S_Complete", "bool")
+	AddPersistenceKey( "AS_Init_Version", "int" )
+	AddPersistenceKey( "AS_Relic_Start_Complete", "bool" )
+	AddPersistenceKey( "AS_PilotSkin", "string" )
 
 }
 function IsDelta() {
@@ -2237,6 +2235,7 @@ function PersistenceGetEnumItemNameForIndex(enumName, index)
     }
     return null  // or "", depending on how you want to handle not found cases
 }
+
 // Helper function to get the enum type for an array
 function GetEnumTypeForArray(arrayName) {
     if (arrayName in pdef_arrays) {

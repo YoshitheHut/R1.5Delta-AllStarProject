@@ -1,13 +1,21 @@
 //Controls Main NPC Setup
 
 // I like to keep options with the potential to be basic
-basic_npc_params_default <- { name = "NPC_Basic", npc_model = IMC_SPECTRE_MODEL, has_weapon = true, for_titans = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = { npc_map_change = "mp_nest2" } }
+basic_npc_params_default <- { name = "AS_NPC_Pilot", npc_model = IMC_SPECTRE_MODEL, npc_weapon = "random", for_titans = false, is_titan = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = { npc_map_change = "mp_nest2" } }
 basic_npc_minimap_params_default <- { minimap_show = false, minimap_icon = "vgui/hud/coop/coop_ammo_locker_icon", minimap_scale = MINIMAP_LOADOUT_CRATE_SCALE }
-//basic_npc_map_change_ship_default <- { name = "MapChanger", npc_model = DROPSHIP_MODEL, has_weapon = false, for_titans = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5, npc_prompt_press = MAP_CHANGE_PROMPT_PRESS + AS_GetNewMapName( "mp_nest2" ), npc_prompt_hold = MAP_CHANGE_PROMPT_HOLD + AS_GetNewMapName( "mp_nest2" ) }, detected_func = null, detected_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5 } }
+//basic_npc_map_change_ship_default <- { name = "AS_MapChanger", npc_model = DROPSHIP_MODEL, npc_weapon = "", for_titans = false, is_titan = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5, npc_prompt_press = MAP_CHANGE_PROMPT_PRESS + AS_GetNewMapName( "mp_nest2" ), npc_prompt_hold = MAP_CHANGE_PROMPT_HOLD + AS_GetNewMapName( "mp_nest2" ) }, detected_func = null, detected_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5 } }
+//npc_basic_ship_params <- { name = "AS_NPC_DropShip", npc_model = DROPSHIP_MODEL, npc_weapon = "", for_titans = false, is_titan = false, basic_func = null, basic_params = {}, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = {} }
+//npc_map_change_humanoid_params <- { name = "AS_MapChanger_Pilot", npc_model = IMC_MALE_BR, npc_weapon = "random", for_titans = false, is_titan = false, basic_func = AS_npc_static_basic_func, basic_params = { npc_anim = "CQB_Idle_Casual", npc_weapon = "models/weapons/car101/w_car101.mdl" }, interacted_func = null, interacted_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5, npc_prompt_press = MAP_CHANGE_PROMPT_PRESS + AS_GetNewMapName( "mp_nest2" ), npc_prompt_hold = MAP_CHANGE_PROMPT_HOLD + AS_GetNewMapName( "mp_nest2" ) }, detected_func = null, detected_params = { npc_map_change = "mp_nest2", npc_map_change_time = 5 } }
+//npc_basic_titan_params <- { name = "AS_Auto_Titan", npc_model = OGRE_MODEL, npc_weapon = "random_titan", for_titans = true, is_titan = true, basic_func = AS_npc_static_basic_func, basic_params = { npc_anim = "at_IDLE_2" }, interacted_func = null, interacted_params = {}, detected_func = null, detected_params = {} }
+
+NPC_GUNARRAY_HUMAN <- [ "rspn101/w_rspn101", "car101/w_car101", "lmg_hemlok/w_lmg_hemlok", "at_rifle/w_at_rifle" ]
+NPC_GUNARRAY_TITAN <- [ "xotbr16/w_xotbr16", "titan_rocket_launcher/titan_rocket_launcher", "thr_40mm/w_thr_40mm", "titan_sniper_rifle/w_titan_sniper_rifle" ]
+//models/weapons/ is pre-included to be easier on dev
 
 function main()
 {
 	Globalize( AS_AddNPCBasic )
+	Globalize( AS_AddNPC_MapChanger )
 	////////////////////////////Basic
 	Globalize( AS_npc_static_basic_func )
 	////////////////////////////Detect
@@ -16,7 +24,6 @@ function main()
 	Globalize( AS_npc_map_changer_interacted_func )
 	////////////////////////////Misc
 	Globalize( AS_save_player_data )
-	//Globalize( AS_map_changer_params_quick )//dont, leads to unexpected
 	Globalize( AS_change_map )
 }
 
@@ -29,8 +36,12 @@ function AS_AddNPCBasic( team, origin, angles, required_params = basic_npc_param
 	npc.SetName( required_params.name )
 	npc.SetTeam( team )
 
-	if ( required_params.has_weapon )
-		AS_AddNPCGunBasic( npc, origin, angles, required_params.basic_params )
+	//required_params.basic_params.for_titans <- required_params.for_titans
+	if ( required_params.is_titan )
+		AS_AddNPCTitanHatch( npc, origin, angles, required_params.npc_model )
+
+	if ( required_params.npc_weapon != ( "" || null ) )
+		AS_AddNPCGunBasic( npc, origin, angles, required_params.npc_weapon )
 
 	if ( required_params.basic_func != null )
 	{
@@ -68,13 +79,69 @@ function AS_AddNPCBasic( team, origin, angles, required_params = basic_npc_param
 	}
 }
 
-function AS_AddNPCGunBasic( npc, origin, angles, param )
+function AS_AddNPC_MapChanger( team, origin, angles, map_name, required_params = basic_npc_params_default, wait_time = 5, detect_instead = false, minimap_params = basic_npc_minimap_params_default )
 {
-	if ( param.npc_weapon != ( "" || null ) )
+	local altered_params = required_params
+	
+	if ( detect_instead )
 	{
-		npc.s.gun <- CreatePropDynamic( param.npc_weapon, origin, angles, 0 )
-		npc.s.gun.SetParent( npc, "PROPGUN" )
+		altered_params.detected_func = AS_npc_map_changer_detected_func
+		altered_params.detected_params = { npc_map_change = map_name, npc_map_change_time = wait_time }
+		AS_AddNPCBasic( team, origin, angles, altered_params, minimap_params )
+		return
 	}
+	altered_params.interacted_func = AS_npc_map_changer_interacted_func
+	altered_params.interacted_params = { npc_map_change = map_name, npc_map_change_time = wait_time, npc_prompt_press = "#MAP_CHANGE_PRESS" + AS_GetNewMapName( map_name ), npc_prompt_hold = "#MAP_CHANGE_HOLD" + AS_GetNewMapName( map_name ) }
+	AS_AddNPCBasic( team, origin, angles, altered_params, minimap_params )
+	return
+}
+
+function AS_AddNPCGunBasic( npc, origin, angles, npc_weapon )
+{
+	if ( npc_weapon == "random" )
+		npc_weapon = AS_NPCRandomWeapon( NPC_GUNARRAY_HUMAN )
+	else if ( npc_weapon == "random_titan" )
+		npc_weapon = AS_NPCRandomWeapon( NPC_GUNARRAY_TITAN )
+	npc.s.gun <- CreatePropDynamic( npc_weapon, origin, angles, 0 )
+	npc.s.gun.SetParent( npc, "PROPGUN" )
+}
+
+function AS_AddNPCTitanHatch( npc, origin, angles, npc_model )
+{
+	/*
+	local hatch_model = ""
+
+	switch ( npc_model )
+	{
+		case ATLAS_MODEL:
+			hatch_model = ATLAS_HATCH_PANEL
+			break
+		case OGRE_MODEL:
+			hatch_model = OGRE_HATCH_PANEL
+			break
+		case STRYDER_MODEL:
+			hatch_model = STRYDER_HATCH_PANEL
+			break
+		default:
+			hatch_model = STRYDER_HATCH_PANEL
+			break
+	}
+	*/
+
+	if ( !( npc_model in level.hatchModels ) )
+		return
+
+	local hatch_model = level.hatchModels[ npc_model ]
+	
+	npc.s.hatch <- CreatePropDynamic( hatch_model, null, null, 0 )
+	npc.s.hatch.SetParent( npc, "HATCH_PANEL" )
+	//npc.s.hatch.NotSolid()
+	npc.s.hatch.Anim_Play( "hatch_rodeo_panel_close_idle" )
+}
+
+function AS_NPCRandomWeapon( specified_weapons = NPC_GUNARRAY_HUMAN )
+{
+	return "models/weapons/" + Random( specified_weapons ) + ".mdl"
 }
 
 function AS_LoadoutCrateMarkerThink( marker, crate )

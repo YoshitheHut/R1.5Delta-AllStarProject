@@ -1,0 +1,53 @@
+#base "pilot_male_br.set"
+"as_pilot_wall"
+{
+	"pilot"
+	{
+		"gender"				"male"
+		
+		nametext				"Male A-Wall Pilot"
+		desctext				"Male A-Wall Pilot"
+		pilotImage				"../ui/menu/loadouts/pilot_character_male_battle_rifle_imc"
+	}
+
+	"global"
+	{
+		name			"as_pilot_wall"
+		
+
+		model				"models/humans/pilots/pilot_heavy_roog_m.mdl"
+		bodymodel			"models/humans/pilots/pilot_heavy_roog_m.mdl"
+		armsmodel			"models/weapons/arms/pov_pilot_heavy_roog_m.mdl"
+		bodymodel_imc		"models/humans/pilots/pilot_heavy_roog_m.mdl"
+		bodymodel_militia	"models/humans/pilots/pilot_heavy_roog_m.mdl"
+		armsmodel_imc		"models/weapons/arms/pov_pilot_heavy_roog_m.mdl"
+		armsmodel_militia	"models/weapons/arms/pov_pilot_heavy_roog_m.mdl"
+		cockpitmodel		"models/weapons/arms/human_pov_cockpit.mdl"
+
+		ClassMods
+		{
+
+		}
+	}
+	
+	"crouch"
+	{
+
+	}
+
+	"dead"
+	{
+
+	}
+
+	"observe"
+	{
+
+	}
+
+	"stand"
+	{
+
+	}
+}
+

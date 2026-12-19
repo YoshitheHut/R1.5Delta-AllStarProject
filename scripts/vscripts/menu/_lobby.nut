@@ -726,11 +726,8 @@ function PrivateMatchLobbyLogic()
 		wait 0
 	}
 
-	printt( "Launch it!" )//Insert AS stuff Here
-	local host_player = GetPlayerArray()[0]
-	if ( GAMETYPE == R1DOT5_CAMPAIGN && host_player.GetPersistentVar( "AS_CurrentMap" ) != "" )
-		GameRules_ChangeMap( host_player.GetPersistentVar( "AS_CurrentMap" ), modeName )
-	else if ( IsMultiGamemodePlaylist( modeName ) )
+	printt( "Launch it!" )
+	if ( IsMultiGamemodePlaylist( modeName ) )
 		GameRules_ChangeCampaignMap( mapName, modeName )
 	else
 		GameRules_ChangeMap( mapName, modeName )
@@ -892,11 +889,6 @@ function MatchmakingServerLobbyLogic()
     // the combo has the voted map and mode, see Lobby_PickNextMapModeCombo
     ServerCommand( "delta_vote_next_map \"\"" )
     ServerCommand( "delta_vote_next_mode \"\"" )
-	if ( GAMETYPE == R1DOT5_CAMPAIGN )
-	{
-		GameRules_ChangeMap( host_player.GetPersistentVar( "AS_CurrentMap" ), file.nextMapModeCombo.modeName )
-		return
-	}
     GameRules_ChangeMap( file.nextMapModeCombo.mapName, file.nextMapModeCombo.modeName )
 }
 
@@ -1331,11 +1323,6 @@ function LocalServerLobbyLogic()
 		// the combo has the voted map and mode, see Lobby_PickNextMapModeCombo
 		ServerCommand( "delta_vote_next_map \"\"" )
 		ServerCommand( "delta_vote_next_mode \"\"" )
-		if ( GAMETYPE == R1DOT5_CAMPAIGN )
-		{
-			GameRules_ChangeMap( host_player.GetPersistentVar( "AS_CurrentMap" ), file.nextMapModeCombo.modeName )
-			return
-		}
 		GameRules_ChangeMap( file.nextMapModeCombo.mapName, file.nextMapModeCombo.modeName )
 	}
 }
@@ -1972,7 +1959,6 @@ function ClientCommand_CancelPrivateMatchSearch( player, ... )
 
 function ClientCommand_SetCustomMap( player, ... )
 {
-
 	if ( GetMapName() != "mp_lobby")
 		return false
 
@@ -1997,12 +1983,6 @@ function ClientCommand_SetCustomMap( player, ... )
 		return false
 	}
 	local mapName = vargv[0]
-
-	if ( GAMETYPE == R1DOT5_CAMPAIGN )
-	{
-		mapName = GetPlayerArray()[0].GetPersistentVar( "AS_CurrentMap" )
-	}
-
 	if ( !(mapName in getconsttable().ePrivateMatchMaps) )
 		return true
 
@@ -2315,8 +2295,6 @@ function ClientCommand_UpdatePrivateMatchSetting( player, ... )
 		case "pm_time_limit":
 			if ( gameMode == "lts" || gameMode == "lf" )
 				SetPlaylistVarOverride( gameMode + "_roundtimelimit", "" + pmVarVal.tointeger() )
-			else if ( gameMode == "r1dot5_campaign" )
-				SetPlaylistVarOverride( gameMode + "_timelimit", "" + -1 )
 			else
 				SetPlaylistVarOverride( gameMode + "_timelimit", "" + pmVarVal.tointeger() )
 			break

@@ -83,15 +83,13 @@ function ClassicMP_TryDefaultIntroSetup()
 {
 	Assert( GetClassicMPMode() )
 
-	local players = GetPlayerArray()
-
 	// If player spawn function hasn't been set yet, we know we have to use the default dropship intro setup
-	if ( level.classicMP_introPlayerSpawnFunc )//|| GAMETYPE == R1DOT5_CAMPAIGN && !GetMapName() == "mp_o2"  )
+	if ( level.classicMP_introPlayerSpawnFunc )
 	{
 		FlagSet( "ClassicMP_UsingCustomIntro" )
 		printt( "ClassicMP_TryDefaultIntroSetup: Not doing dropship intro for classic MP")
 		return
-	}// W Respawn for this
+	}
 
 	// ---- CALLBACKS AND CUSTOM POINTERS FOR THIS INTRO STYLE ----
 
@@ -163,7 +161,7 @@ function ClassicMP_DropshipIntro_IntroPlayerSpawnFunc( player )
 
 function ClassicMP_DropshipIntro_PrematchSpawnPlayersFunc( players )
 {
-	if ( !ClassicMP_CanUseIntroStartSpawn() )//|| GAMETYPE == R1DOT5_CAMPAIGN && GetMapName() == "mp_relic" && !players[0].GetPersistentVar( "AS_Relic_Start_Complete" ) )
+	if ( !ClassicMP_CanUseIntroStartSpawn() )
 		return false
 
 	TryStartSpawnPlayersIntoDropship( players )
