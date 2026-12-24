@@ -1,0 +1,9 @@
+Vector( -661, 2449, 334 ), Vector( 0, -51, 0 ) -humanoid
+Vector( -478, -459, 451 ), Vector( 0, 0, 0 ) -humanoid
+Vector( -322, -458, 451 ), Vector( 0, 180, 0 ) -humanoid
+Vector( 553, 365, 124 ), Vector( 0, 0, 0 ) -humanoid
+Vector( 2164, -4008, -150 ), Vector( 0, -77, 0 ) -titan/
+Vector( 3128, -3302, -90 ), Vector( 0, -49, 0 ) -titan/
+
+PATHS
+A:

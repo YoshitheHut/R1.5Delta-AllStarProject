@@ -1,3 +1,7 @@
+
+random_execs_npc <- [ "atlas" ]
+random_execs <- [ "atlas", "stryder" ]
+
 if ( IsServer() )
 {
 	RAGDOLL_IMPACT_TABLE_IDX <- PrecacheImpactEffectTable( "ragdoll_human" )
@@ -70,40 +74,56 @@ function MeleeThread_TitanVsTitan_Internal( actions, action, attacker, target )
 	// if target is an NPC with no pilot, use NPC-specific handler (Atlas NPC handler kept)
 	if ( target.IsNPC() && !TitanHasPilotInTitan( target ) )
 	{
-		func = MeleeThread_AtlasVsTitanNPC
+		local execution_type = Random( random_execs_npc )
+
+		switch( titanType )
+		{
+			case "ogre":
+			case "stryder":
+			case "atlas":
+				func = MeleeThread_AtlasVsTitanNPC
+				break
+					
+			default:
+				switch ( execution_type )
+				{
+					case "atlas":
+						func = MeleeThread_AtlasVsTitanNPC
+						break
+					
+					default:
+						func = MeleeThread_AtlasVsTitanNPC
+						break
+				}
+		}
 	}
 	else
 	{
 		// Map titan type to the matching execution func
+		local execution_type = Random( random_execs )
+		//if ( titanType == ( "special_ogre" || "ogre" ) ) //just in case
+			//execution_type = Random( [ execution_type, "ogre" ] )
+
 		switch( titanType )
 		{
-			case "atlas":
-				func = MeleeThread_AtlasVsTitan
+			case "ogre":
+				func = MeleeThread_OgreVsTitan
 				break
 			case "stryder":
 				func = MeleeThread_StryderVsTitan
 				break
-			case "ogre":
-				func = MeleeThread_OgreVsTitan
+			case "atlas":
+				func = MeleeThread_AtlasVsTitan
 				break
+					
 			default:
-				local execution_type = Random( [ "atlas", "stryder" ] )
-
-				if ( titanType == "special_ogre") //just in case
-					execution_type = Random( [ "atlas", "ogre", "stryder" ] )
-
-				switch( execution_type )
+				switch ( execution_type )
 				{
-					case "atlas":
-						func = MeleeThread_AtlasVsTitan
-						break
-					
-					case "ogre":
-						func = MeleeThread_OgreVsTitan
-						break
-					
 					case "stryder":
 						func = MeleeThread_StryderVsTitan
+						break
+					case "atlas":
+						func = MeleeThread_AtlasVsTitan
 						break
 					
 					default:
@@ -948,3 +968,157 @@ function TitanLostArm( titan, e )
 {
 	e.lostArm = true
 }
+
+/*
+function MeleeThread_IonVsTitan( actions, action, attacker, target )
+{
+	local attackerAnimation1p = "ion_execution_attacker"
+	local attackerAnimation3p = "ion_execution_attacker"
+	local targetAnimation1p = "ion_execution_victim"
+	local targetAnimation3p = "ion_execution_victim"
+
+	local cam = null
+
+	local e = {}
+	e.attackerStartOrg <- attacker.GetOrigin()
+	e.targetStartOrg <- target.GetOrigin()
+
+	local ref = CreateMeleeScriptMoverBetweenEnts( target, attacker )
+
+	local attackerSequence = CreateFirstPersonSequence()
+	attackerSequence.blendTime = 0.25
+	attackerSequence.attachment = "ref"
+
+	local targetSequence = clone attackerSequence
+	printt( "MeleeThread_IonVsTitan" )
+	attackerSequence.thirdPersonAnim = attackerAnimation3p
+	if ( attacker.IsPlayer() )
+	    attackerSequence.firstPersonAnim = attackerAnimation1p
+	if ( target.IsPlayer() )
+	    targetSequence.firstPersonAnim = targetAnimation1p
+	targetSequence.thirdPersonAnim = targetAnimation3p
+	targetSequence.blendTime = 0.25
+
+	target.s.meleeExecutionAttacker <- attacker
+	if ( ShouldHolsterWeaponForMelee( attacker ) )
+		attacker.HolsterWeapon()
+
+	if ( !target.IsNPC() )
+		target.DisableWeaponViewModel()
+
+	//HolsterViewModelAndDisableWeapons( attacker )
+
+	// attacker.SetInvulnerable()
+	target.SetInvulnerable()
+
+	local soul = target.GetTitanSoul()
+	soul.SetInvalidHealthBarEnt( true )
+
+	if ( !( "isRodeoEnabled" in target.s ) )
+		target.s.isRodeoEnabled <- null
+
+	target.s.isRodeoEnabled = false
+
+	OnThreadEnd(
+		function() : ( ref, attacker, target, e  )
+		{
+			if ( IsValid( ref ) )
+			{
+				if ( IsValid( attacker ) )
+					attacker.ClearParent()
+
+				if ( IsValid( target ) )
+					target.ClearParent()
+
+				AssertNoPlayerChildren( ref )
+				ref.Kill()
+			}
+
+			if ( IsValid( attacker ) )
+			{
+				if ( attacker.IsPlayer() )
+				{
+				    attacker.UnforceStand()
+				    attacker.ClearAnimViewEntity()
+				    attacker.DeployWeapon()
+				}
+				attacker.ClearParent()
+				attacker.PlayerMelee_ExecutionEndAttacker()
+
+				if ( IsAlive( attacker ) )
+				{
+					// if we got into solid, teleport back to safe place
+					UnStuck( attacker, e.attackerStartOrg )
+				}
+			}
+
+			if ( IsValid( target ) )
+			{
+				delete target.s.isRodeoEnabled
+				//DeleteAnimEvent( target, "lost_arm", TitanLostArm )
+
+				if ( "meleeExecutionAttacker" in target.s )
+					delete target.s.meleeExecutionAttacker
+
+				target.ClearParent()
+				target.ClearInvulnerable()
+				if ( target.IsPlayer() )
+				{
+				    target.ClearAnimViewEntity()
+				    target.EnableWeaponViewModel()
+				}
+				target.PlayerMelee_ExecutionEndTarget()
+
+				if ( !target.IsNPC() )
+				{
+					UnStuck( target, e.targetStartOrg )
+				}
+			}
+		}
+	)
+
+	attacker.EndSignal( "OnDestroy" )
+	attacker.EndSignal( "OnDeath" )
+	attacker.EndSignal( "Disconnected" )
+
+	//EmitDifferentSoundsOnEntityForPlayerAndWorld( "Ogre_1p_Sync_Melee", "Ogre_3p_Sync_Melee", attacker, attacker )
+
+	//AddAnimEvent( target, "lost_arm", TitanLostArm, e )
+	if ( attacker.IsPlayer() )
+		cam = CreateCam( attacker )
+
+	thread FirstPersonSequence( targetSequence, target, ref, false )
+	waitthread FirstPersonSequence( attackerSequence, attacker, ref, false )
+
+	if ( cam != null )
+	{
+		DetachCam( cam )
+		cam = null
+		attacker.SetViewEntity( attacker, false )
+	}
+
+}
+
+function CreateCam( player )
+{
+	local cam = CreateEntity( "point_viewcontrol" )
+	//cam.fov <- player.GetFOV()
+	cam.SetParent( player, "HATCH_HEAD", false, 0.0 )//.GetTitanSoul().GetTitan()
+	//cam.SetOrigin( Vector(125, 0, 0) )
+	//cam.SetAngles( player.GetAngles() )
+	cam.SetAngles( Vector( 0, 180, 0 ) )
+	cam.kv.spawnflags = 56
+	DispatchSpawn( cam )
+	player.SetViewEntity( cam, false )
+	return cam
+}
+
+function DetachCam( cam )
+{
+	if( IsValid(cam) )
+	{
+		cam.ClearParent()
+		cam.Destroy()
+	}
+}
+*/
