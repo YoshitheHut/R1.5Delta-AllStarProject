@@ -1135,7 +1135,7 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 					attacker.EnableWeaponViewModel()
 				}
 				attacker.ClearParent()
-				//DeleteAnimEvent( attacker, "fire_primary", TitanFirePrimary )
+				DeleteAnimEvent( attacker, "fire_primary", TitanFirePrimary )
 				//DeleteAnimEvent( attacker, "give_ammo", TitanGiveAmmo )
 				attacker.PlayerMelee_ExecutionEndAttacker()
 
@@ -1183,7 +1183,7 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 
 	//EmitDifferentSoundsOnEntityForPlayerAndWorld( "Ogre_1p_Sync_Melee", "Ogre_3p_Sync_Melee", attacker, attacker )
 
-	//AddAnimEvent( attacker, "fire_primary", TitanFirePrimary, e )
+	AddAnimEvent( attacker, "fire_primary", TitanFirePrimary, e )
 	//AddAnimEvent( attacker, "give_ammo", TitanGiveAmmo, e )
 	/*
 	local prop//use for ai pilot
@@ -1207,6 +1207,8 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 
 function CreateFakeTitanVM( player, e )//I'm not creating anims for the R2 Exec ports
 {
+	if ( !IsValid( player ) )
+		return null
 	local fake_titan = CreateTitanFromPlayer( player )
 	fake_titan.SetInvulnerable()
 	if ( player == e.Eattacker )
@@ -1214,40 +1216,38 @@ function CreateFakeTitanVM( player, e )//I'm not creating anims for the R2 Exec 
 	if ( player == e.Etarget )
 		fake_titan.PlayerMelee_ExecutionStartTarget( e.Eattacker )
 	fake_titan.Anim_AdvanceCycleEveryFrame( true )
-	fake_titan.s.cam_control <- CreateCam()
-	fake_titan.s.cam_control.SetParent( fake_titan, VM_CAM_ATTACHMENT, false, 0 )
+	fake_titan.s.cam_control <- CreateCam( fake_titan )
 
 	fake_titan.SetOwner( player )
 	fake_titan.kv.VisibilityFlags = 1
 
-	fake_titan.s.cam_control.SetLocalOrigin( Vector( 55, 0, 0 ) )
-	//fake_titan.s.cam_control.SetAngles( fake_titan.GetAngles() )
-
-	if ( IsValid( player ) )
-		player.SetViewEntity( fake_titan.s.cam_control, false )
+	player.SetViewEntity( fake_titan.s.cam_control, false )
 	
 	return fake_titan
 }
 
-function CreateCam()
+function CreateCam( model )
 {
 	local camera = CreateScriptMover()
 	camera.kv.spawnflags = 56
+	camera.SetParent( model, VM_CAM_ATTACHMENT, false, 0 )
+	camera.SetLocalOrigin( Vector( 55, 0, 10 ) )
 	return camera
 }
 
 function DetachCam( player, vm_fake )
 {
-	if ( IsValid ( player ) && player != null )
+	if ( IsValid ( player ) )
 	{
 		player.SetViewEntity( player, false )
 		player.DeployWeapon()
+		player.EnableWeapon()
 		player.EnableWeaponViewModel()
 		player.GetFirstPersonProxy().RenderWithViewModels( true )
 		player.SetVelocity( Vector( 0, 0, 0 ) )
 		player.SetAngles( vm_fake.GetAngles() )
 	}
-	if( IsValid( vm_fake ) && vm_fake != null )
+	if( IsValid( vm_fake ) )
 	{
 		vm_fake.ClearParent()
 		vm_fake.Kill()
@@ -1272,42 +1272,81 @@ function TitanFirePrimary( titan, e )
 		local targetTagPos = target.GetAttachmentOrigin( target.LookupAttachment( e.target_center_attachment ) ) + RandomVec( 30 )
 		params.dir = params.dir.AnglesCompose( targetTagPos - params.pos )
 	}
-	//PrimaryFireSelector( e.attacker_primary, params )
+
+	titan.EnableWeapon()
+	local weapon = titan.GetActiveWeapon()
+	switch ( weapon.GetWeaponClassName() )
+	{
+		case "mp_titanweapon_sniper":
+			//weapon.FireWeaponBolt( attack_params.pos, attack_params.dir, 10000, DF_GIB | DF_BULLET | DF_ELECTRICAL, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "Weapon_Titan_Sniper_Level_4" )
+			break
+		case "mp_titanweapon_rocket_launcher":
+			if ( weapon.HasMod( "rapid_fire_missiles" ) )
+			{
+				//weapon.FireMissile( attackParams, PROJECTILE_PREDICTED )
+				weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.RapidFire" )
+				break
+			}
+			//weapon.FireSpiralMissiles( attackParams, PROJECTILE_PREDICTED, 4 )
+			weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.Fire" )
+			break
+		case "mp_titanweapon_40mm":
+			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "Weapon_40mm_Fire_fp" )
+			weapon.EmitWeaponSound( "Weapon_40mm_Fire" )
+			break
+		case "mp_titanweapon_triple_threat":
+			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "Weapon_titantriplethreat.Fire" )
+			break
+		case "mp_titanweapon_arc_cannon":
+			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "arc_cannon_fire_SmallShot" )
+			break
+		default:
+			//weapon.FireWeaponBullet( attackParams.pos, attackParams.dir, 1, damageTypes.LargeCaliber | DF_STOPS_TITAN_REGEN )
+			weapon.EmitWeaponSound( "Weapon.XO16_fire_first" )
+			weapon.EmitWeaponSound( "Weapon.XO16_fire_first_3P" )
+			break
+	}
+	titan.DisableWeapon()
 }
 
 function TitanGiveAmmo( titan, e )//intended for attacker to get
 {
-	e.attacker_primary.SetWeaponPrimaryClipCount( titan.GetWeaponAmmoMaxLoaded( e.attacker_primary ) )
+	e.attacker_primary.SetWeaponPrimaryClipCount( titan.GetWeaponPrimaryClipCount() + 1 )
 }
 /*
-function PrimaryFireSelector( weapon, attack_params )
+function PrimaryFireSelector( titan, weapon, attack_params )
 {
 	switch ( weapon.GetWeaponClassName() )
 	{
 		case "mp_titanweapon_sniper":
-			weapon.FireWeaponBolt( attack_params.pos, attack_params.dir, 10000, DF_GIB | DF_BULLET | DF_ELECTRICAL, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			//weapon.FireWeaponBolt( attack_params.pos, attack_params.dir, 10000, DF_GIB | DF_BULLET | DF_ELECTRICAL, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
 			weapon.EmitWeaponSound( "Weapon_Titan_Sniper_Level_4" )
 			return
 		case "mp_titanweapon_rocket_launcher":
 			if ( weapon.HasMod( "rapid_fire_missiles" ) )
 			{
-				weapon.FireMissile( attackParams, PROJECTILE_PREDICTED )
+				//weapon.FireMissile( attackParams, PROJECTILE_PREDICTED )
 				weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.RapidFire" )
 				return
 			}
-			weapon.FireSpiralMissiles( attackParams, PROJECTILE_PREDICTED, 4 )
+			//weapon.FireSpiralMissiles( attackParams, PROJECTILE_PREDICTED, 4 )
 			weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.Fire" )
 			return
 		case "mp_titanweapon_40mm":
-			weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
 			weapon.EmitWeaponSound( "Weapon_40mm_Fire" )
 			return
-		//case "mp_titanweapon_triple_threat":
+		case "mp_titanweapon_triple_threat":
 			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
-			//weapon.EmitWeaponSound( "Weapon_titantriplethreat.Fire" )
-			//return
+			weapon.EmitWeaponSound( "Weapon_titantriplethreat.Fire" )
+			return
 		default:
-			weapon.FireWeaponBullet( attackParams.pos, attackParams.dir, 1, damageTypes.LargeCaliber | DF_STOPS_TITAN_REGEN )
+			//weapon.FireWeaponBullet( attackParams.pos, attackParams.dir, 1, damageTypes.LargeCaliber | DF_STOPS_TITAN_REGEN )
+			weapon.EmitWeaponSound( "Weapon.XO16_fire_loop_3P" )
 			return
 	}
 }
