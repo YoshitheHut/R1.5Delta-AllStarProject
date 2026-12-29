@@ -1,6 +1,6 @@
-
-random_execs_npc <- [ "atlas" ]
-random_execs <- [ "atlas", "stryder" ]
+const VM_CAM_ATTACHMENT = "HATCH_HEAD"//"CAMERA_EYE"//"HATCH_HEAD"//
+random_execs_npc <- [ "tone_prime", "bt_kickshoot", "ion", "northstar" ]//"scorch", "northstar_prime", "bt_flip", "tone", 
+random_execs <- [ "atlas", "stryder", "tone_prime", "bt_kickshoot", "ion", "northstar" ]
 
 if ( IsServer() )
 {
@@ -70,6 +70,9 @@ function MeleeThread_TitanVsTitan_Internal( actions, action, attacker, target )
 
 
 	// should rename TitanType
+
+	local execution_prefix = "ion_execution"
+
 	local titanType = GetSoulTitanType(attacker.GetTitanSoul())
 	// if target is an NPC with no pilot, use NPC-specific handler (Atlas NPC handler kept)
 	if ( target.IsNPC() && !TitanHasPilotInTitan( target ) )
@@ -89,6 +92,46 @@ function MeleeThread_TitanVsTitan_Internal( actions, action, attacker, target )
 				{
 					case "atlas":
 						func = MeleeThread_AtlasVsTitanNPC
+						break
+					case "ogre":
+						func = MeleeThread_OgreVsTitan
+						break
+					
+					case "ion":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "ion_execution"
+						break
+					case "tone":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "tone_execution"
+						break
+					case "tone_prime":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "tone_prime_execution"
+						break
+					case "northstar":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "northstar_execution"
+						break
+					case "northstar_prime":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "northstar_prime_execution"
+						break
+					case "scorch":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "scorch_execution"
+						break
+					case "bt_kickshoot":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_kickshoot_execution"
+						break
+					case "bt_flip":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_flip_execution"
+						break
+					case "bt_pilot_rip":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_pilot_rip_execution"
 						break
 					
 					default:
@@ -124,6 +167,43 @@ function MeleeThread_TitanVsTitan_Internal( actions, action, attacker, target )
 						break
 					case "atlas":
 						func = MeleeThread_AtlasVsTitan
+						break
+					
+					case "ion":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "ion_execution"
+						break
+					case "tone":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "tone_execution"
+						break
+					case "tone_prime":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "tone_prime_execution"
+						break
+					case "northstar":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "northstar_execution"
+						break
+					case "northstar_prime":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "northstar_prime_execution"
+						break
+					case "scorch":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "scorch_execution"
+						break
+					case "bt_kickshoot":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_kickshoot_execution"
+						break
+					case "bt_flip":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_flip_execution"
+						break
+					case "bt_pilot_rip":
+						func = MeleeThread_AllStarVsTitan
+						execution_prefix = "bt_pilot_rip_execution"
 						break
 					
 					default:
@@ -162,7 +242,10 @@ function MeleeThread_TitanVsTitan_Internal( actions, action, attacker, target )
 	attacker.PlayerMelee_ExecutionStartAttacker( 0 )
 	target.PlayerMelee_ExecutionStartTarget( attacker )
 
-	waitthread func( actions, action, attacker, target )
+	if ( func == MeleeThread_AllStarVsTitan )
+		waitthread func( actions, action, attacker, target, execution_prefix )
+	else
+		waitthread func( actions, action, attacker, target )
 }
 
 
@@ -207,6 +290,8 @@ function MeleeThread_AtlasVsTitanNPC( actions, action, attacker, target )
 	local attackerSequence = CreateFirstPersonSequence()
 	attackerSequence.blendTime = 0.25
 	attackerSequence.attachment = "ref"
+	attackerSequence.enablePlanting = true
+	attackerSequence.useAnimatedRefAttachment = true
 
 	local targetSequence = clone attackerSequence
 
@@ -347,6 +432,8 @@ function MeleeThread_TitanRipsPilot( e, actions, action, attacker, target )
 	local attackerSequence = CreateFirstPersonSequence()
 	attackerSequence.blendTime = 0.25
 	attackerSequence.attachment = "ref"
+	attackerSequence.enablePlanting = true
+	attackerSequence.useAnimatedRefAttachment = true
 
 	local targetSequence = clone attackerSequence
 
@@ -858,6 +945,8 @@ function MeleeThread_OgreVsTitan( actions, action, attacker, target )
 	local attackerSequence = CreateFirstPersonSequence()
 	attackerSequence.blendTime = 0.25
 	attackerSequence.attachment = "ref"
+	attackerSequence.enablePlanting = true
+	attackerSequence.useAnimatedRefAttachment = true
 
 	local targetSequence = clone attackerSequence
 	printt( "MeleeThread_OgreVsTitan" )
@@ -969,44 +1058,44 @@ function TitanLostArm( titan, e )
 	e.lostArm = true
 }
 
-/*
-function MeleeThread_IonVsTitan( actions, action, attacker, target )
+
+function MeleeThread_AllStarVsTitan( actions, action, attacker, target, execution_type = "ion_execution" )
 {
-	local attackerAnimation1p = "ion_execution_attacker"
-	local attackerAnimation3p = "ion_execution_attacker"
-	local targetAnimation1p = "ion_execution_victim"
-	local targetAnimation3p = "ion_execution_victim"
+	//local attackerAnimation1p = execution_type + "_attacker"
+	local attackerAnimation3p = execution_type + "_attacker"
+	//local targetAnimation1p = execution_type + "_victim"
+	local targetAnimation3p = execution_type + "_victim"
 
-	local cam = null
-
-	local e = {}
-	e.attackerStartOrg <- attacker.GetOrigin()
-	e.targetStartOrg <- target.GetOrigin()
+	local e = { Eattacker = attacker, Etarget = target, attacker_client_model = null, target_client_model = null, attackerStartOrg = attacker.GetOrigin(), attacker_primary = attacker.GetActiveWeapon(),	target_center_attachment = "CHESTFOCUS", targetStartOrg = target.GetOrigin() }
 
 	local ref = CreateMeleeScriptMoverBetweenEnts( target, attacker )
 
 	local attackerSequence = CreateFirstPersonSequence()
 	attackerSequence.blendTime = 0.25
+	attackerSequence.enablePlanting = true
+	attackerSequence.useAnimatedRefAttachment = true
 	attackerSequence.attachment = "ref"
+	attackerSequence.viewConeFunction = ViewConeZero
 
 	local targetSequence = clone attackerSequence
-	printt( "MeleeThread_IonVsTitan" )
+	printt( "MeleeThread_AllStarVsTitan" )
 	attackerSequence.thirdPersonAnim = attackerAnimation3p
+
 	if ( attacker.IsPlayer() )
-	    attackerSequence.firstPersonAnim = attackerAnimation1p
+	   e.attacker_client_model = CreateFakeTitanVM( attacker, e )
 	if ( target.IsPlayer() )
-	    targetSequence.firstPersonAnim = targetAnimation1p
+	   e.target_client_model = CreateFakeTitanVM( target, e )
+
 	targetSequence.thirdPersonAnim = targetAnimation3p
 	targetSequence.blendTime = 0.25
 
 	target.s.meleeExecutionAttacker <- attacker
-	if ( ShouldHolsterWeaponForMelee( attacker ) )
-		attacker.HolsterWeapon()
+
+	attacker.DeployWeapon()
+	attacker.DisableWeaponViewModel()
 
 	if ( !target.IsNPC() )
 		target.DisableWeaponViewModel()
-
-	//HolsterViewModelAndDisableWeapons( attacker )
 
 	// attacker.SetInvulnerable()
 	target.SetInvulnerable()
@@ -1020,8 +1109,9 @@ function MeleeThread_IonVsTitan( actions, action, attacker, target )
 	target.s.isRodeoEnabled = false
 
 	OnThreadEnd(
-		function() : ( ref, attacker, target, e  )
+		function() : ( ref, attacker, target, e )
 		{
+			
 			if ( IsValid( ref ) )
 			{
 				if ( IsValid( attacker ) )
@@ -1039,10 +1129,14 @@ function MeleeThread_IonVsTitan( actions, action, attacker, target )
 				if ( attacker.IsPlayer() )
 				{
 				    attacker.UnforceStand()
-				    attacker.ClearAnimViewEntity()
+				    if ( e.attacker_client_model != null )
+						DetachCam( attacker, e.attacker_client_model )
 				    attacker.DeployWeapon()
+					attacker.EnableWeaponViewModel()
 				}
 				attacker.ClearParent()
+				//DeleteAnimEvent( attacker, "fire_primary", TitanFirePrimary )
+				//DeleteAnimEvent( attacker, "give_ammo", TitanGiveAmmo )
 				attacker.PlayerMelee_ExecutionEndAttacker()
 
 				if ( IsAlive( attacker ) )
@@ -1055,7 +1149,8 @@ function MeleeThread_IonVsTitan( actions, action, attacker, target )
 			if ( IsValid( target ) )
 			{
 				delete target.s.isRodeoEnabled
-				//DeleteAnimEvent( target, "lost_arm", TitanLostArm )
+				//DeleteAnimEvent( target, "fire_primary", TitanFirePrimary )
+				//DeleteAnimEvent( target, "give_ammo", TitanGiveAmmo ) //dumb, why did I do this?
 
 				if ( "meleeExecutionAttacker" in target.s )
 					delete target.s.meleeExecutionAttacker
@@ -1064,12 +1159,17 @@ function MeleeThread_IonVsTitan( actions, action, attacker, target )
 				target.ClearInvulnerable()
 				if ( target.IsPlayer() )
 				{
-				    target.ClearAnimViewEntity()
+				    if ( e.target_client_model != null )
+						DetachCam( target, e.target_client_model )
 				    target.EnableWeaponViewModel()
 				}
 				target.PlayerMelee_ExecutionEndTarget()
-
-				if ( !target.IsNPC() )
+				if ( IsAlive( target ) )
+				{
+					target.Die( attacker, attacker, { scriptType = DF_KILLSHOT, damageSourceId = eDamageSourceId.titan_melee } )
+					return
+				}
+				else if ( !target.IsNPC() )
 				{
 					UnStuck( target, e.targetStartOrg )
 				}
@@ -1083,42 +1183,134 @@ function MeleeThread_IonVsTitan( actions, action, attacker, target )
 
 	//EmitDifferentSoundsOnEntityForPlayerAndWorld( "Ogre_1p_Sync_Melee", "Ogre_3p_Sync_Melee", attacker, attacker )
 
-	//AddAnimEvent( target, "lost_arm", TitanLostArm, e )
-	if ( attacker.IsPlayer() )
-		cam = CreateCam( attacker )
-
-	thread FirstPersonSequence( targetSequence, target, ref, false )
-	waitthread FirstPersonSequence( attackerSequence, attacker, ref, false )
-
-	if ( cam != null )
+	//AddAnimEvent( attacker, "fire_primary", TitanFirePrimary, e )
+	//AddAnimEvent( attacker, "give_ammo", TitanGiveAmmo, e )
+	/*
+	local prop//use for ai pilot
+    if ( !target.IsPlayer() )
 	{
-		DetachCam( cam )
-		cam = null
-		attacker.SetViewEntity( attacker, false )
+	    prop = CreateEntity( "npc_soldier" )
+	    DispatchSpawn( prop )
+	    prop.SetOrigin( target.GetOrigin() )
+	    prop.SetInvulnerable()
+	    prop.SetTeam( target.GetTeam() )
+	    prop.SetModel( attackerViewBody.GetModelName() )
 	}
-
+	*/
+	thread FirstPersonSequence( targetSequence, target, ref )
+	if ( e.target_client_model != null )
+		thread FirstPersonSequence( targetSequence, e.target_client_model, ref )
+	if ( e.attacker_client_model != null )
+		thread FirstPersonSequence( attackerSequence, e.attacker_client_model, ref )
+	waitthread FirstPersonSequence( attackerSequence, attacker, ref )
 }
 
-function CreateCam( player )
+function CreateFakeTitanVM( player, e )//I'm not creating anims for the R2 Exec ports
 {
-	local cam = CreateEntity( "point_viewcontrol" )
-	//cam.fov <- player.GetFOV()
-	cam.SetParent( player, "HATCH_HEAD", false, 0.0 )//.GetTitanSoul().GetTitan()
-	//cam.SetOrigin( Vector(125, 0, 0) )
-	//cam.SetAngles( player.GetAngles() )
-	cam.SetAngles( Vector( 0, 180, 0 ) )
-	cam.kv.spawnflags = 56
-	DispatchSpawn( cam )
-	player.SetViewEntity( cam, false )
-	return cam
+	local fake_titan = CreateTitanFromPlayer( player )
+	fake_titan.SetInvulnerable()
+	if ( player == e.Eattacker )
+		fake_titan.PlayerMelee_ExecutionStartAttacker( 0 )
+	if ( player == e.Etarget )
+		fake_titan.PlayerMelee_ExecutionStartTarget( e.Eattacker )
+	fake_titan.Anim_AdvanceCycleEveryFrame( true )
+	fake_titan.s.cam_control <- CreateCam()
+	fake_titan.s.cam_control.SetParent( fake_titan, VM_CAM_ATTACHMENT, false, 0 )
+
+	fake_titan.SetOwner( player )
+	fake_titan.kv.VisibilityFlags = 1
+
+	fake_titan.s.cam_control.SetLocalOrigin( Vector( 55, 0, 0 ) )
+	//fake_titan.s.cam_control.SetAngles( fake_titan.GetAngles() )
+
+	if ( IsValid( player ) )
+		player.SetViewEntity( fake_titan.s.cam_control, false )
+	
+	return fake_titan
 }
 
-function DetachCam( cam )
+function CreateCam()
 {
-	if( IsValid(cam) )
+	local camera = CreateScriptMover()
+	camera.kv.spawnflags = 56
+	return camera
+}
+
+function DetachCam( player, vm_fake )
+{
+	if ( IsValid ( player ) && player != null )
 	{
-		cam.ClearParent()
-		cam.Destroy()
+		player.SetViewEntity( player, false )
+		player.DeployWeapon()
+		player.EnableWeaponViewModel()
+		player.GetFirstPersonProxy().RenderWithViewModels( true )
+		player.SetVelocity( Vector( 0, 0, 0 ) )
+		player.SetAngles( vm_fake.GetAngles() )
+	}
+	if( IsValid( vm_fake ) && vm_fake != null )
+	{
+		vm_fake.ClearParent()
+		vm_fake.Kill()
+	}
+}
+
+function HUD_Toggle( player, show )// Just in case
+{
+	if ( show && HasCinematicFlag( player, CE_FLAG_PERMANENT_HIDEHUD ) )
+		RemoveCinematicFlag( player, CE_FLAG_PERMANENT_HIDEHUD )
+	else if ( show == false )
+		AddCinematicFlag( player, CE_FLAG_PERMANENT_HIDEHUD )
+}
+
+function TitanFirePrimary( titan, e )
+{
+	local target = e.Etarget
+	local params = { pos = titan.GetAttachmentOrigin( target.LookupAttachment( e.target_center_attachment ) ), dir = titan.GetAngles().AnglesToForward() }
+
+	if ( ( IsValid( target ) && IsAlive( target ) ) && target.IsTitan() )
+	{
+		local targetTagPos = target.GetAttachmentOrigin( target.LookupAttachment( e.target_center_attachment ) ) + RandomVec( 30 )
+		params.dir = params.dir.AnglesCompose( targetTagPos - params.pos )
+	}
+	//PrimaryFireSelector( e.attacker_primary, params )
+}
+
+function TitanGiveAmmo( titan, e )//intended for attacker to get
+{
+	e.attacker_primary.SetWeaponPrimaryClipCount( titan.GetWeaponAmmoMaxLoaded( e.attacker_primary ) )
+}
+/*
+function PrimaryFireSelector( weapon, attack_params )
+{
+	switch ( weapon.GetWeaponClassName() )
+	{
+		case "mp_titanweapon_sniper":
+			weapon.FireWeaponBolt( attack_params.pos, attack_params.dir, 10000, DF_GIB | DF_BULLET | DF_ELECTRICAL, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "Weapon_Titan_Sniper_Level_4" )
+			return
+		case "mp_titanweapon_rocket_launcher":
+			if ( weapon.HasMod( "rapid_fire_missiles" ) )
+			{
+				weapon.FireMissile( attackParams, PROJECTILE_PREDICTED )
+				weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.RapidFire" )
+				return
+			}
+			weapon.FireSpiralMissiles( attackParams, PROJECTILE_PREDICTED, 4 )
+			weapon.EmitWeaponSound( "Weapon_Titan_Rocket_Launcher.Fire" )
+			return
+		case "mp_titanweapon_40mm":
+			weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			weapon.EmitWeaponSound( "Weapon_40mm_Fire" )
+			return
+		//case "mp_titanweapon_triple_threat":
+			//weapon.FireWeaponBolt( attackParams.pos, attackParams.dir, speed, damageTypes.GibBullet | DF_IMPACT | DF_EXPLOSION | DF_SPECTRE_GIB, DF_EXPLOSION | DF_RAGDOLL | DF_SPECTRE_GIB, true )
+			//weapon.EmitWeaponSound( "Weapon_titantriplethreat.Fire" )
+			//return
+		default:
+			weapon.FireWeaponBullet( attackParams.pos, attackParams.dir, 1, damageTypes.LargeCaliber | DF_STOPS_TITAN_REGEN )
+			return
 	}
 }
 */
+//if ( target.IsPlayer() )
+	    //TitanBecomesPilot( target, targetTitan )

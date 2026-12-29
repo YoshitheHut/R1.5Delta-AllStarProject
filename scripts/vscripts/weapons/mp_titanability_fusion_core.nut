@@ -352,6 +352,8 @@ function HoverTitanWizardry( player, soul, vel_z )
 
 function RegisterPreviousWeapons( titan )
 {
+	titan.HolsterWeapon()
+	titan.DeployWeapon()//Make sure they don't have vortex out or it breaks
 	primary_before_replace <- titan.GetActiveWeapon().GetWeaponClassName()
 	ordnance_before_replace <- titan.GetOffhandWeapon( 0 ).GetWeaponClassName()
 	special_before_replace <- titan.GetOffhandWeapon( 1 ).GetWeaponClassName()
@@ -363,6 +365,8 @@ function RegisterPreviousWeapons( titan )
 function TakePlayerWeapons( soul, weapon_type )
 {
 	local titan = soul.GetTitan()
+	titan.HolsterWeapon()
+	titan.DeployWeapon()
 	switch ( weapon_type )
 	{
 		case "primary":

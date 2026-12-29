@@ -65,7 +65,7 @@ function StartSMARTRocketsCore( soul )
 
 	TakePlayerWeapons( soul, "special" )
 	
-	thread ReplaceTitanWeapon( titan, "mp_titanweapon_vortex_shield", [ "dev_mod_low_recharge", "burn_mod_titan_vortex_shield" ], "special" )
+	thread ReplaceTitanWeapon( titan, "mp_titanweapon_vortex_shield", [ "unlimited_charge_time", "burn_mod_titan_vortex_shield" ], "special" )
 }
 
 main()

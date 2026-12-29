@@ -18,7 +18,7 @@
 	"$speculartint" "[1 1 1]"
 	"$shininess" "models/titans/atlas_imc_urb/titan_atlas_imc_chassi_a_urb_spc"
 	"$selfillum" "1"
-	"$selfillummask" "models/titans/atlas/t_h_tone_eye_dmg_ilm"
+	"$selfillummask" "models/titans/atlas/t_m_tone_eye_dmg_ilm"
 	//Start of freehand input from reVaMpT//
 
 	Proxies

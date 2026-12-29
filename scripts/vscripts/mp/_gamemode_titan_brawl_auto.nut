@@ -96,7 +96,7 @@ function TitanBrawlAuto_Init()
 
     // Names from respawnKillInfected in _persistentdata.nut
 	level.autoTitanUnusedNames <- [
-		"OnlyTBAGS", "Donutlord", "Echo", "Sigm@theOgre", "ShockStryder88", "ATLASATLASATLAS",
+		"OnlyTBAGS", "Donutlord", "Echo's Shadow", "Sigm@theOgre", "ShockStryder88", "ATLASATLASATLAS",
         "mispeld", "Professional_AutoTitan", "AutoTitan the Grafted", "tITANrISE", "TangoTango7474",
         "Missiles4Dayz", "KentuckyFriedStryders", "3OgresInATrenchCoat", "TheFatandtheFurious"
 	]
