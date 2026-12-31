@@ -1,8 +1,8 @@
 "AddonInfo"
 {
-	"addontitle"			"R1Delta Titanfall1.5"
-	"addonDescription"		"The greatest tool for modding in Weapons and Titans. Includes TTDM_Auto improvements."
-	"addonversion"			"1.2.13"
+	"addontitle"			"R1.5 AllStars"
+	"addonDescription"		"The greatest tool for modding in Weapons and Titans. Includes TTDM_Auto improvements and WIP R1.5 Campaign."
+	"addonversion"			"1.2.14"
 	"addonauthor"			"Yoshi the Hut"
 
 	"addonContent_Script"	"1"
