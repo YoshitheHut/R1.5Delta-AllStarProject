@@ -81,8 +81,9 @@ function AS_AddNPCHumanoid( team, origin, angles, required_params, minimap_param
 function AS_NPC_CollisionCreate( npc, min = COL_BOX_SIZE_SMALL_NEG, max = COL_BOX_SIZE_SMALL_POS )
 {
 	local npc_box = CreateEntity( "prop_dynamic" )
-	npc_box.kv.solid = 2
-	//npc_box.kv.collisionGroup = 0
+	npc_box.kv.solid = 6
+	npc_box.kv.spawnflags = 1
+	npc_box.kv.model = "models/dev/empty_model.mdl"
 	DispatchSpawn( npc_box )
 	npc_box.SetSize( min, max )
 	npc_box.SetParent( npc )

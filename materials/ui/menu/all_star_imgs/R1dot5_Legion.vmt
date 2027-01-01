@@ -1,0 +1,8 @@
+Basic
+{
+	$basetexture		"ui/menu/all_star_imgs/legion_icon"
+	$translucent		1
+	$vertexcolor		1
+	$vertexalpha		1
+	$ignorez			1
+}
