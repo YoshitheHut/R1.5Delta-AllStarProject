@@ -12,7 +12,7 @@ function SetUp_NPCS_Basic()
 	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( 2506, -2103, -16 ), Vector( 0, -93, 0 ), map_changer_human_params, SHOW_ON_MINIMAP_PARAMS )
 	map_changer_human_params.npc_model = IMC_MALE_DM
 	AS_NPC_AddMapchangerParams( map_changer_human_params, "mp_relic" )
-	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( 2700, -2179, -13 ), Vector( 0, 158, 0 ), map_changer_human_params, SHOW_ON_MINIMAP_PARAMS )
+	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( 2800, -2129, -13 ), Vector( 0, 158, 0 ), map_changer_human_params, SHOW_ON_MINIMAP_PARAMS )
 
 	local npc_dropship_params = AS_NPC_PropParams( DROPSHIP_MODEL )
 	//npc_dropship_params.basic_func = AS_npc_static_basic_func
@@ -21,8 +21,8 @@ function SetUp_NPCS_Basic()
 
 	local pilot_human_params = AS_NPC_HumanoidParams( IMC_MALE_CQ )
 
-	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -801, 2369, 334 ), Vector( 0, 158, 0 ), pilot_human_params )
-	//AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -801, 2369, 334 ), Vector( 0, -51, 0 ), pilot_human_params )
+	//AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -801, 2369, 334 ), Vector( 0, 158, 0 ), pilot_human_params )
+	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -801, 2259, 334 ), Vector( 0, -51, 0 ), pilot_human_params )
 	pilot_human_params.npc_model = TEAM_IMC_GRUNT_MDL
 	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -478, -459, 451 ), Vector( 0, 0, 0 ), pilot_human_params )
 	AS_AddNPCHumanoid( level.nv.attackingTeam, Vector( -548, -459, 451 ), Vector( 0, 180, 0 ), pilot_human_params )

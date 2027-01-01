@@ -334,14 +334,21 @@ if ( !IsUI() )
 		player.SetPersistentVar( "initializedVersion", PERSISTENCE_INIT_VERSION )
 		player.SetPersistentVar( "spawnAsTitan", false )
 
-		if ( AS_Init_Ver < 1 )
+		if ( AS_Init_Ver < 2 )
 		{
 			//player.SetPersistentVar( "AS_Relic_Start_Complete", false )
 			//player.SetPersistentVar( "AS_CurrentMap", "mp_relic" )
-			player.SetPersistentVar( "AS_PilotSkin", 0 )
-			//""
-			//"as_pilot_holo"
-			//"as_pilot_wall"
+			player.SetPersistentVar( "AS_PilotSkin_Number", 1 )
+			//"" 0
+			//"p_m_br_imc" 1
+			//"pilot_male_cq" 2
+			//"p_m_dm_imc" 3
+			//"pilot_spectre" 4
+			//"as_pilot_holo" 5
+			//"as_pilot_wall" 6
+		}
+		if ( AS_Init_Ver < 3 )
+		{
 		}
 
 		//player.SetPersistentVar( "AS_Init_Version", AS_INIT_VERSION )

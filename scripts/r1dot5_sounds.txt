@@ -1,0 +1,267 @@
+
+"Ion_Exec_P1"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\ion_execution_part_01_sfx.wav"
+	}
+}
+
+"Ion_Exec_P2"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\ion_execution_part_02_sfx.wav"
+	}
+}
+
+"Ion_Exec_P3"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\ion_execution_part_03_sfx.wav"
+	}
+}
+
+"Tone_Exec_P1"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_execution_part_01_sfx.wav"
+	}
+}
+
+"Tone_Exec_P2"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_execution_part_02_sfx.wav"
+	}
+}
+
+"Tone_Exec_P3"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_execution_part_03_sfx.wav"
+	}
+}
+
+"Tone_Exec_P4"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_execution_part_04_sfx.wav"
+	}
+}
+
+"Tone_Exec_P5"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_execution_part_05_sfx.wav"
+	}
+}
+
+"Tone_Prime_Exec_P1"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_dlc_execution_part_01_sfx.wav"
+	}
+}
+
+"Tone_Prime_Exec_P2"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_dlc_execution_part_02_sfx.wav"
+	}
+}
+
+"Tone_Prime_Exec_P3"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_dlc_execution_part_03_sfx.wav"
+	}
+}
+
+"Tone_Prime_Exec_P4"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_dlc_execution_part_04_sfx.wav"
+	}
+}
+
+"Tone_Prime_Exec_P5"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\tone_dlc_execution_part_05_sfx.wav"
+	}
+}
+
+
+"NS_Exec_P1"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\northstar_execution_part_01_sfx.wav"
+	}
+}
+
+"NS_Exec_P2"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\northstar_execution_part_02_sfx.wav"
+	}
+}
+
+"NS_Exec_P3"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\northstar_execution_part_03_sfx.wav"
+	}
+}
+
+"BuddyJogGen3P"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\Buddy.Jog.Generic_3P_sfx.wav"
+	}
+}
+
+"ExoStomp"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\exo_stomp_sfx.wav"
+	}
+}
+
+"BTKickshoot"
+{
+	//"mixgroup"		"weapon,SFX,SFX_Weapons,SFX_Weapons_Titan_1P,SFX_Weapons_Titan_1P_Gunfire,SFX_Weapons_Titan_1P_Gunfire_TitanSniper"
+	"volumescale"			"3"
+	//"pitch"				"91,107"
+	//"flags"				"spatialized"
+	"ducks"			"all,0.51:200,1000,0,0"
+
+	"rndwave"
+	{
+	"wave"				"r2_executions\bt_execution_kickshoot_sfx.wav"
+	}
+}

@@ -49,10 +49,19 @@ function main()
 
 function EntitiesDidLoad()
 {
+	if ( IsServer() )
+		AS_ServerPreperation()
 }
 
 function COOP_PlayerConnecting( player )
 {
 	// need to set the team earlier or adding bots breaks
 	player.SetTeam( level.nv.attackingTeam )
+}
+
+function AS_ServerPreperation()
+{
+	ServerCommand("sv_cheats 1")
+	ServerCommand("ent_remove_all trigger_out_of_bounds")
+	ServerCommand("sv_cheats 0")
 }

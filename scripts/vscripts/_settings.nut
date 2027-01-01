@@ -135,7 +135,7 @@ if ( IsClient() )
 	GameMode_SetIcon( R1DOT5_CAMPAIGN, "../ui/menu/all_star_imgs/R1dot5AllStarsSign" )
 	GameMode_AddServerScript( R1DOT5_CAMPAIGN, "mp/_gamemode_r1dot5_campaign" )
 	//GameMode_SetDefaultScoreLimits( R1DOT5_CAMPAIGN, 500, 5 )
-	//GameMode_SetDefaultTimeLimits( R1DOT5_CAMPAIGN, 0, 0 )
+	GameMode_SetDefaultTimeLimits( R1DOT5_CAMPAIGN, 9999999, 9999999 )
 
 	GameMode_Create( CAPTURE_THE_TITAN )
 	GameMode_SetName( CAPTURE_THE_TITAN, "#GAMEMODE_CAPTURE_THE_TITAN" )

@@ -27,6 +27,99 @@ function main()
 	AddMeleeAction( "titan", "titan", action )
 
 }
+//R1.5 CTRL+F
+//No idea how any of ts works but let's try
+function AS_AE_IonSFX( attacker, number_string )//1-3
+{
+	EmitSoundOnEntity( attacker, "Ion_Exec_P" + number_string )
+}
+
+function AS_AE_ToneSFX( attacker, number_string )//1-5
+{
+	EmitSoundOnEntity( attacker, "Tone_Exec_P" + number_string )
+}
+
+function AS_AE_TonePrimeSFX( attacker, number_string )//1-5
+{
+	EmitSoundOnEntity( attacker, "Tone_Prime_Exec_P" + number_string )
+}
+
+function AS_AE_NorthstarSFX( attacker, number_string )//1-3
+{
+	EmitSoundOnEntity( attacker, "NS_Exec_P" + number_string )
+}
+
+function AS_AE_NorthstarPrimeSFX( attacker, number_string )//1-4
+{
+	EmitSoundOnEntity( attacker, "northstar_prime_execution_part_0" + number_string )
+}
+
+function AS_AE_MiscSFX( attacker, sound_string )
+{
+	EmitSoundOnEntity( attacker, sound_string )
+}
+
+function AS_AE_SelectSFX( attacker, type )
+{
+	switch ( type )
+	{
+		case "ion_execution":
+			AddAnimEvent( attacker, "ion_execution_part_01_sfx", AS_AE_IonSFX, "1" )
+			AddAnimEvent( attacker, "ion_execution_part_02_sfx", AS_AE_IonSFX, "2" )
+			AddAnimEvent( attacker, "ion_execution_part_03_sfx", AS_AE_IonSFX, "3" )
+			return
+		case "tone_execution":
+			AddAnimEvent( attacker, "tone_execution_part_01_sfx", AS_AE_ToneSFX, "1" )
+			AddAnimEvent( attacker, "tone_execution_part_02_sfx", AS_AE_ToneSFX, "2" )
+			AddAnimEvent( attacker, "tone_execution_part_03_sfx", AS_AE_ToneSFX, "3" )
+			AddAnimEvent( attacker, "tone_execution_part_04_sfx", AS_AE_ToneSFX, "4" )
+			AddAnimEvent( attacker, "tone_execution_part_05_sfx", AS_AE_ToneSFX, "5" )
+			return
+		case "tone_prime_execution":
+			AddAnimEvent( attacker, "tone_dlc_execution_part_01_sfx", AS_AE_TonePrimeSFX, "1" )
+			AddAnimEvent( attacker, "tone_dlc_execution_part_02_sfx", AS_AE_TonePrimeSFX, "2" )
+			AddAnimEvent( attacker, "tone_dlc_execution_part_03_sfx", AS_AE_TonePrimeSFX, "3" )
+			AddAnimEvent( attacker, "tone_dlc_execution_part_04_sfx", AS_AE_TonePrimeSFX, "4" )
+			AddAnimEvent( attacker, "tone_dlc_execution_part_05_sfx", AS_AE_TonePrimeSFX, "5" )
+			return
+		case "northstar_execution":
+			AddAnimEvent( attacker, "northstar_execution_part_01_sfx", AS_AE_NorthstarSFX, "1" )
+			AddAnimEvent( attacker, "northstar_execution_part_02_sfx", AS_AE_NorthstarSFX, "2" )
+			AddAnimEvent( attacker, "northstar_execution_part_03_sfx", AS_AE_NorthstarSFX, "3" )
+			return
+	}
+}
+
+function AS_AE_DeleteSFX( attacker, type )
+{
+	switch ( type )
+	{
+		case "ion_execution":
+			DeleteAnimEvent( attacker, "ion_execution_part_01_sfx", AS_AE_IonSFX )
+			DeleteAnimEvent( attacker, "ion_execution_part_02_sfx", AS_AE_IonSFX )
+			DeleteAnimEvent( attacker, "ion_execution_part_03_sfx", AS_AE_IonSFX )
+			return
+		case "tone_execution":
+			DeleteAnimEvent( attacker, "tone_execution_part_01_sfx", AS_AE_ToneSFX )
+			DeleteAnimEvent( attacker, "tone_execution_part_02_sfx", AS_AE_ToneSFX )
+			DeleteAnimEvent( attacker, "tone_execution_part_03_sfx", AS_AE_ToneSFX )
+			DeleteAnimEvent( attacker, "tone_execution_part_04_sfx", AS_AE_ToneSFX )
+			DeleteAnimEvent( attacker, "tone_execution_part_05_sfx", AS_AE_ToneSFX )
+			return
+		case "tone_prime_execution":
+			DeleteAnimEvent( attacker, "tone_dlc_execution_part_01_sfx", AS_AE_TonePrimeSFX )
+			DeleteAnimEvent( attacker, "tone_dlc_execution_part_02_sfx", AS_AE_TonePrimeSFX )
+			DeleteAnimEvent( attacker, "tone_dlc_execution_part_03_sfx", AS_AE_TonePrimeSFX )
+			DeleteAnimEvent( attacker, "tone_dlc_execution_part_04_sfx", AS_AE_TonePrimeSFX )
+			DeleteAnimEvent( attacker, "tone_dlc_execution_part_05_sfx", AS_AE_TonePrimeSFX )
+			return
+		case "northstar_execution":
+			DeleteAnimEvent( attacker, "northstar_execution_part_01_sfx", AS_AE_NorthstarSFX )
+			DeleteAnimEvent( attacker, "northstar_execution_part_02_sfx", AS_AE_NorthstarSFX )
+			DeleteAnimEvent( attacker, "northstar_execution_part_03_sfx", AS_AE_NorthstarSFX )
+			return
+	}
+}
 
 function MeleeThread_TitanVsTitan( actions, action, attacker, target )
 {
@@ -1057,8 +1150,7 @@ function TitanLostArm( titan, e )
 {
 	e.lostArm = true
 }
-
-
+//R1.5 CTRL+F
 function MeleeThread_AllStarVsTitan( actions, action, attacker, target, execution_type = "ion_execution" )
 {
 	//local attackerAnimation1p = execution_type + "_attacker"
@@ -1109,7 +1201,7 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 	target.s.isRodeoEnabled = false
 
 	OnThreadEnd(
-		function() : ( ref, attacker, target, e )
+		function() : ( ref, attacker, target, e, execution_type )
 		{
 			
 			if ( IsValid( ref ) )
@@ -1137,6 +1229,11 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 				attacker.ClearParent()
 				DeleteAnimEvent( attacker, "fire_primary", TitanFirePrimary )
 				//DeleteAnimEvent( attacker, "give_ammo", TitanGiveAmmo )
+				AS_AE_DeleteSFX( attacker, execution_type )
+				
+				DeleteAnimEvent( attacker, "bt_execution_kickshoot_sfx", AS_AE_MiscSFX )
+				DeleteAnimEvent( attacker, "exo_stomp_sfx", AS_AE_MiscSFX )
+				DeleteAnimEvent( attacker, "Buddy.Jog.Generic_3P_sfx", AS_AE_MiscSFX )
 				attacker.PlayerMelee_ExecutionEndAttacker()
 
 				if ( IsAlive( attacker ) )
@@ -1185,6 +1282,11 @@ function MeleeThread_AllStarVsTitan( actions, action, attacker, target, executio
 
 	AddAnimEvent( attacker, "fire_primary", TitanFirePrimary, e )
 	//AddAnimEvent( attacker, "give_ammo", TitanGiveAmmo, e )
+	AS_AE_SelectSFX( attacker, execution_type )
+	//misc
+	AddAnimEvent( attacker, "bt_execution_kickshoot_sfx", AS_AE_MiscSFX, "BTKickshoot" )
+	AddAnimEvent( attacker, "exo_stomp_sfx", AS_AE_MiscSFX, "ExoStomp" )
+	AddAnimEvent( attacker, "Buddy.Jog.Generic_3P_sfx", AS_AE_MiscSFX, "BuddyJogGen3P" )
 	/*
 	local prop//use for ai pilot
     if ( !target.IsPlayer() )

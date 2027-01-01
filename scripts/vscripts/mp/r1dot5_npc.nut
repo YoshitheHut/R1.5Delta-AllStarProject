@@ -1,6 +1,11 @@
 //Controls Main NPC Setup
 const DEF_WAIT_TIME = 2.5
+COL_BOX_SIZE_SMALL_POS <- Vector( 5, 5, 10 )
+COL_BOX_SIZE_SMALL_NEG <- Vector( -5, -5, 0 )
 ::SHOW_ON_MINIMAP_PARAMS <- { minimap_show = true, minimap_icon = "ui/menu/all_star_imgs/R1dot5AllStarsSign", minimap_scale = 0.2 }
+
+
+
 basic_npc_minimap_params_default <- { minimap_show = false, minimap_icon = "vgui/hud/coop/coop_ammo_locker_icon", minimap_scale = MINIMAP_LOADOUT_CRATE_SCALE }
 NPC_GUNARRAY_HUMAN <- [ "rspn101/w_rspn101", "car101/w_car101", "lmg_hemlok/w_lmg_hemlok", "at_rifle/w_at_rifle" ]
 NPC_GUNARRAY_TITAN <- [ "xotbr16/w_xotbr16", "titan_rocket_launcher/titan_rocket_launcher", "thr_40mm/w_thr_40mm", "titan_sniper_rifle/w_titan_sniper_rifle" ]
@@ -48,7 +53,7 @@ function AS_AddNPCHumanoid( team, origin, angles, required_params, minimap_param
 	local npc = CreateEntity( required_params.type )
 	npc.kv.model = required_params.npc_model
 	npc.kv.fadedist = -1
-	npc.kv.solid = 8 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
+	npc.kv.solid = 0 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
 	npc.kv.MinAnimTime = 5
 	npc.kv.MaxAnimTime = 10
 	npc.SetOrigin( origin )
@@ -60,6 +65,8 @@ function AS_AddNPCHumanoid( team, origin, angles, required_params, minimap_param
 	npc.SetAngles( angles )
 	npc.SetTeam( team )
 
+	npc.s.collision_box <- AS_NPC_CollisionCreate( npc )
+
 	if ( required_params.is_titan )
 		AS_AddNPCTitanHatch( npc, origin, angles, required_params.npc_model )
 
@@ -69,6 +76,19 @@ function AS_AddNPCHumanoid( team, origin, angles, required_params, minimap_param
 	AddToScriptManagedEntArray( level.entityAllStarEntArray, npc )
 
 	AS_SharedNPCSetUp( npc, npcCount, required_params, minimap_params )
+}
+
+function AS_NPC_CollisionCreate( npc, min = COL_BOX_SIZE_SMALL_NEG, max = COL_BOX_SIZE_SMALL_POS )
+{
+	local npc_box = CreateEntity( "prop_dynamic" )
+	npc_box.kv.solid = 2
+	//npc_box.kv.collisionGroup = 0
+	DispatchSpawn( npc_box )
+	npc_box.SetSize( min, max )
+	npc_box.SetParent( npc )
+	npc_box.SetOrigin( npc.GetOrigin() )
+	npc_box.SetAngles( npc.GetAngles() )
+	return npc_box
 }
 
 function AS_NPC_HumanoidParams( model = IMC_MALE_BR, weapon_ref = "random", actually_titan = false) // create humanoid parameters
@@ -122,7 +142,6 @@ function AS_AddNPCTitanHatch( npc, origin, angles, npc_model )
 	
 	npc.s.hatch <- CreatePropDynamic( hatch_model, null, null, 0 )
 	npc.s.hatch.SetParent( npc, "HATCH_PANEL" )
-	//npc.s.hatch.NotSolid()
 	npc.s.hatch.Anim_Play( "hatch_rodeo_panel_close_idle" )
 }
 
@@ -150,19 +169,35 @@ function AS_SharedNPCSetUp( npc, npcCount, required_params, minimap_params )
 	}
 	if ( required_params.interacted_func != null )
 	{
-		npc.SetUsable()
-		if ( required_params.for_titans )
-			npc.SetUsableByGroup( "titan" )
-		else
-			npc.SetUsableByGroup( "pilot" )
-		npc.SetUsePrompts( required_params.interacted_params.npc_prompt_hold, required_params.interacted_params.npc_prompt_press )
 		required_params.interacted_params.for_titans <- required_params.for_titans
-		thread required_params.interacted_func( npc, required_params.interacted_params )
+		if ( npc.s.collision_box != null )
+		{
+			npc.s.collision_box.SetUsable()
+			if ( required_params.for_titans )
+				npc.s.collision_box.SetUsableByGroup( "titan" )
+			else
+				npc.s.collision_box.SetUsableByGroup( "pilot" )
+			npc.s.collision_box.SetUsePrompts( required_params.interacted_params.npc_prompt_hold, required_params.interacted_params.npc_prompt_press )
+			thread required_params.interacted_func( npc.s.collision_box, required_params.interacted_params )
+		}
+		else
+		{
+			npc.SetUsable()
+			if ( required_params.for_titans )
+				npc.SetUsableByGroup( "titan" )
+			else
+				npc.SetUsableByGroup( "pilot" )
+			npc.SetUsePrompts( required_params.interacted_params.npc_prompt_hold, required_params.interacted_params.npc_prompt_press )
+			thread required_params.interacted_func( npc, required_params.interacted_params )
+		}
 	}
 	if ( required_params.detected_func != null )
 	{
 		required_params.detected_params.for_titans <- required_params.for_titans
-		thread required_params.detected_func( npc, required_params.detected_params )
+		if ( npc.s.collision_box != null )
+			thread required_params.detected_func( npc.s.collision_box, required_params.detected_params )
+		else
+			thread required_params.detected_func( npc, required_params.detected_params )
 	}
 }
 

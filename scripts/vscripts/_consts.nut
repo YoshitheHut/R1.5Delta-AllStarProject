@@ -1,5 +1,5 @@
 const PERSISTENCE_INIT_VERSION = 23
-const AS_INIT_VERSION = 1
+const AS_INIT_VERSION = 3
 
 const RANDOMIZE_BOT_LOADOUT	= 1
 
@@ -8,7 +8,7 @@ const BASE_TITAN_COUNT = 4 //Adds 3 for titans and 1 to make a valid array place
 ::Titans_Enum_Placement <- 3
 ::ExpectedCustomScripts <- []
 
-::AS_PilotSkinArray <- [ "", "as_pilot_holo", "as_pilot_wall" ]
+::AS_PilotSkinArray <- [ "", "pilot_male_br", "pilot_male_cq", "pilot_male_dm", "pilot_spectre", "as_pilot_holo", "as_pilot_wall" ]
 
 const TESTCONST = 99
 const TEAM_ANY = -1
